@@ -69,6 +69,19 @@ import { cn } from "@/lib/utils";
 import { exerciseUsesExternalLoad } from "@/lib/exercise-tracking";
 import { exName } from "@/lib/exercise-i18n";
 import { AchievementUnlockModal } from "@/components/client/achievement-unlock-modal";
+import {
+  clampWeightForUnit,
+  formatPreviousMeta,
+  formatWeightNumber,
+  fromCanonicalKg,
+  getWeightStep,
+  normalizeWeightUnit,
+  parseRepsInput,
+  parseWeightInput,
+  toCanonicalKg,
+  type PreviousExerciseLoad,
+  type WeightUnit,
+} from "@/lib/weight-units";
 
 // ─── Superset color system (mirrors the builder) ───────────────────────────
 const SUPERSET_COLORS: Record<string, { bg: string; text: string; border: string; ring: string; connector: string }> = {
@@ -116,18 +129,29 @@ interface WorkoutActiveSessionProps {
     })[];
   };
   routineName: string;
-  previousByExercise: Record<string, { weight_kg: number; reps: number }>;
+  previousByExercise: Record<string, PreviousExerciseLoad>;
   personalRecords: PersonalRecord[];
 }
 
 interface SetLog {
   setNumber: number;
+  /** Peso canónico siempre en kg (usado por gráficas, volumen, 1RM y PRs). */
   weight: number;
+  /** Unidad en la que el usuario capturó/edita esta serie. */
+  inputUnit: WeightUnit;
+  /** Valor exacto en `inputUnit`. */
+  inputWeight: number;
+  /** Texto temporal mientras el usuario edita el input (permite "" y decimales parciales). */
+  weightDraft?: string;
   reps: number;
+  /** Texto temporal mientras el usuario edita las repeticiones (permite ""). */
+  repsDraft?: string;
   rpe?: number;
   completed: boolean;
   isPR: boolean;
 }
+
+const LAST_WEIGHT_UNIT_STORAGE_KEY = "rucoach:last-weight-unit";
 
 function workoutDraftStorageKey(routineDayId: string) {
   return `gym-workout-draft:${routineDayId}`;
@@ -139,6 +163,7 @@ interface WorkoutDraftV1 {
   currentExerciseIndex: number;
   workoutNote: string;
   sets: Record<string, SetLog[]>;
+  unitByExercise?: Record<string, WeightUnit>;
   workoutStartTime: number;
 }
 
@@ -208,6 +233,20 @@ export function WorkoutActiveSession({
 
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [sets, setSets] = useState<Map<string, SetLog[]>>(new Map());
+  const [unitByExercise, setUnitByExercise] = useState<Record<string, WeightUnit>>(() => {
+    const initial: Record<string, WeightUnit> = {};
+    for (const re of exercises) {
+      const prevUnit = previousByExercise[re.exercise_id]?.input_unit;
+      if (prevUnit === "lb" || prevUnit === "kg") {
+        initial[re.id.toString()] = prevUnit;
+      }
+    }
+    return initial;
+  });
+  const [invalidField, setInvalidField] = useState<{
+    key: string;
+    field: "weight" | "reps";
+  } | null>(null);
   const [isResting, setIsResting] = useState(false);
   const [isRestMinimized, setIsRestMinimized] = useState(false);
   const [restTime, setRestTime] = useState(0);
@@ -239,6 +278,7 @@ export function WorkoutActiveSession({
   const carouselRef = useRef<HTMLDivElement>(null);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const restoreDismissRef = useRef<"apply" | "discard" | null>(null);
+  const fieldInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   // Timestamps absolutos para evitar desincronización o desaceleración en segundo plano/pantalla bloqueada
   const restTargetTimestampRef = useRef<number | null>(null);
@@ -246,6 +286,35 @@ export function WorkoutActiveSession({
 
   const currentExercise = exercises[currentExerciseIndex];
   const currentSets = sets.get(currentExercise?.id?.toString()) || [];
+  const currentExerciseUnit: WeightUnit = useMemo(() => {
+    if (!currentExercise) return "kg";
+    const key = currentExercise.id.toString();
+    if (unitByExercise[key]) return unitByExercise[key];
+    const prevUnit = previousByExercise[currentExercise.exercise_id]?.input_unit;
+    if (prevUnit === "lb" || prevUnit === "kg") return prevUnit;
+    return "kg";
+  }, [currentExercise, unitByExercise, previousByExercise]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LAST_WEIGHT_UNIT_STORAGE_KEY);
+      if (saved !== "lb" && saved !== "kg") return;
+      setUnitByExercise((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        for (const re of exercises) {
+          const key = re.id.toString();
+          if (!next[key] && !previousByExercise[re.exercise_id]?.input_unit) {
+            next[key] = saved;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    } catch {
+      // ignore storage errors
+    }
+  }, [exercises, previousByExercise]);
 
   const isDirty = useMemo(() => {
     if (workoutNote.trim().length > 0) return true;
@@ -327,6 +396,7 @@ export function WorkoutActiveSession({
       currentExerciseIndex,
       workoutNote,
       sets: Object.fromEntries(sets),
+      unitByExercise,
       workoutStartTime,
     };
     const id = window.setTimeout(() => {
@@ -345,6 +415,7 @@ export function WorkoutActiveSession({
     currentExerciseIndex,
     workoutNote,
     sets,
+    unitByExercise,
     workoutStartTime,
   ]);
 
@@ -359,6 +430,7 @@ export function WorkoutActiveSession({
           currentExerciseIndex,
           workoutNote,
           sets: Object.fromEntries(sets),
+          unitByExercise,
           workoutStartTime,
         };
         localStorage.setItem(draftKey, JSON.stringify(payload));
@@ -383,28 +455,47 @@ export function WorkoutActiveSession({
     currentExerciseIndex,
     workoutNote,
     sets,
+    unitByExercise,
     workoutStartTime,
   ]);
 
   useEffect(() => {
     if (!currentExercise) return;
     const id = currentExercise.id.toString();
+    const initialUnit = currentExerciseUnit;
     setSets((prev) => {
       if (prev.has(id)) return prev;
       const targetReps = parseTargetReps(currentExercise.reps);
+      const suggestedKg = sanitizeWeightKg(
+        getSuggestedWeight(currentExercise.exercise_id, targetReps),
+      );
+      const prevLoad = previousByExercise[currentExercise.exercise_id];
+      const initialInputWeight =
+        initialUnit === "lb" &&
+        prevLoad?.input_unit === "lb" &&
+        prevLoad.input_weight != null &&
+        prevLoad.input_weight > 0 &&
+        Math.abs(suggestedKg - prevLoad.weight_kg) < 0.05
+          ? prevLoad.input_weight
+          : fromCanonicalKg(suggestedKg, initialUnit);
+      const canonicalKg = toCanonicalKg(initialInputWeight, initialUnit);
       const initialSets: SetLog[] = Array.from(
         { length: currentExercise.sets },
         (_, i) => ({
           setNumber: i + 1,
-          weight: sanitizeWeightKg(getSuggestedWeight(currentExercise.exercise_id, targetReps)),
+          weight: canonicalKg,
+          inputUnit: initialUnit,
+          inputWeight: initialInputWeight,
+          weightDraft: formatWeightNumber(initialInputWeight, 2),
           reps: targetReps,
+          repsDraft: String(targetReps),
           completed: false,
           isPR: false,
         }),
       );
       return new Map(prev).set(id, initialSets);
     });
-  }, [currentExercise, getSuggestedWeight]);
+  }, [currentExercise, currentExerciseUnit, getSuggestedWeight, previousByExercise]);
 
   useEffect(() => {
     if (!currentExercise) return;
@@ -413,10 +504,16 @@ export function WorkoutActiveSession({
     setSets((prev) => {
       const list = prev.get(id);
       if (!list?.length) return prev;
-      if (!list.some((s) => s.weight !== 0)) return prev;
+      if (!list.some((s) => s.weight !== 0 || s.inputWeight !== 0)) return prev;
       return new Map(prev).set(
         id,
-        list.map((s) => ({ ...s, weight: 0, isPR: false })),
+        list.map((s) => ({
+          ...s,
+          weight: 0,
+          inputWeight: 0,
+          weightDraft: "0",
+          isPR: false,
+        })),
       );
     });
   }, [currentExercise, loadPolicyByExerciseId]);
@@ -529,11 +626,217 @@ export function WorkoutActiveSession({
     return isPRBeatingBaseline(weight, reps, baseline);
   };
 
+  const handleChangeExerciseUnit = useCallback(
+    (nextUnit: WeightUnit) => {
+      if (!currentExercise) return;
+      const id = currentExercise.id.toString();
+      setUnitByExercise((prev) => ({ ...prev, [id]: nextUnit }));
+      try {
+        localStorage.setItem(LAST_WEIGHT_UNIT_STORAGE_KEY, nextUnit);
+      } catch {
+        // ignore storage errors
+      }
+      setSets((prev) => {
+        const list = prev.get(id);
+        if (!list) return prev;
+        const updated = list.map((set) => {
+          if (set.completed) return set;
+          if (set.weightDraft !== undefined && set.weightDraft.trim() === "") {
+            return {
+              ...set,
+              inputUnit: nextUnit,
+              inputWeight: 0,
+              weight: 0,
+              weightDraft: "",
+            };
+          }
+          const converted = fromCanonicalKg(set.weight, nextUnit);
+          return {
+            ...set,
+            inputUnit: nextUnit,
+            inputWeight: converted,
+            weight: toCanonicalKg(converted, nextUnit),
+            weightDraft: formatWeightNumber(converted, 2),
+          };
+        });
+        return new Map(prev).set(id, updated);
+      });
+    },
+    [currentExercise],
+  );
+
+  const handleWeightDraftChange = (setIndex: number, raw: string) => {
+    if (!currentExercise) return;
+    // Permitir vacío, dígitos y un solo separador decimal (. o ,)
+    const filtered = raw.replace(/[^\d.,]/g, "");
+    const parts = filtered.split(/[.,]/);
+    const normalized =
+      parts.length > 2
+        ? `${parts[0]}.${parts.slice(1).join("")}`
+        : filtered;
+
+    const id = currentExercise.id.toString();
+    const fieldKey = `${id}:${setIndex}`;
+    if (invalidField?.key === fieldKey && invalidField.field === "weight") {
+      setInvalidField(null);
+    }
+
+    setSets((prev) => {
+      const list = prev.get(id);
+      if (!list || !list[setIndex]) return prev;
+      const copy = [...list];
+      const current = copy[setIndex];
+      const unit = current.inputUnit || currentExerciseUnit;
+      const parsed = parseWeightInput(normalized);
+      if (parsed === null) {
+        copy[setIndex] = {
+          ...current,
+          inputUnit: unit,
+          weightDraft: normalized,
+        };
+      } else {
+        const clamped = clampWeightForUnit(parsed, unit);
+        copy[setIndex] = {
+          ...current,
+          inputUnit: unit,
+          inputWeight: clamped,
+          weight: toCanonicalKg(clamped, unit),
+          weightDraft: normalized,
+        };
+      }
+      return new Map(prev).set(id, copy);
+    });
+  };
+
+  const handleWeightDraftBlur = (setIndex: number) => {
+    if (!currentExercise) return;
+    const id = currentExercise.id.toString();
+    setSets((prev) => {
+      const list = prev.get(id);
+      if (!list || !list[setIndex]) return prev;
+      const current = list[setIndex];
+      if (current.weightDraft === undefined) return prev;
+      const trimmed = current.weightDraft.trim();
+      if (trimmed === "") return prev;
+      const parsed = parseWeightInput(trimmed);
+      if (parsed === null) return prev;
+      const unit = current.inputUnit || currentExerciseUnit;
+      const clamped = clampWeightForUnit(parsed, unit);
+      const copy = [...list];
+      copy[setIndex] = {
+        ...current,
+        inputUnit: unit,
+        inputWeight: clamped,
+        weight: toCanonicalKg(clamped, unit),
+        weightDraft: formatWeightNumber(clamped, 2),
+      };
+      return new Map(prev).set(id, copy);
+    });
+  };
+
+  const handleRepsDraftChange = (setIndex: number, raw: string) => {
+    if (!currentExercise) return;
+    const digitsOnly = raw.replace(/\D/g, "").slice(0, 3);
+    const id = currentExercise.id.toString();
+    const fieldKey = `${id}:${setIndex}`;
+    if (invalidField?.key === fieldKey && invalidField.field === "reps") {
+      setInvalidField(null);
+    }
+
+    setSets((prev) => {
+      const list = prev.get(id);
+      if (!list || !list[setIndex]) return prev;
+      const copy = [...list];
+      const current = copy[setIndex];
+      const parsed = parseRepsInput(digitsOnly);
+      copy[setIndex] = {
+        ...current,
+        repsDraft: digitsOnly,
+        reps: parsed !== null ? parsed : current.reps,
+      };
+      return new Map(prev).set(id, copy);
+    });
+  };
+
+  const handleRepsDraftBlur = (setIndex: number) => {
+    if (!currentExercise) return;
+    const id = currentExercise.id.toString();
+    setSets((prev) => {
+      const list = prev.get(id);
+      if (!list || !list[setIndex]) return prev;
+      const current = list[setIndex];
+      if (current.repsDraft === undefined) return prev;
+      const trimmed = current.repsDraft.trim();
+      if (trimmed === "") return prev;
+      const parsed = parseRepsInput(trimmed);
+      if (parsed === null) return prev;
+      const copy = [...list];
+      copy[setIndex] = {
+        ...current,
+        reps: parsed,
+        repsDraft: String(parsed),
+      };
+      return new Map(prev).set(id, copy);
+    });
+  };
+
   const completeSet = (setIndex: number) => {
     if (!currentExercise) return;
     const id = currentExercise.id.toString();
+    const listBefore = sets.get(id);
+    const targetSet = listBefore?.[setIndex];
+    if (!targetSet) return;
 
-    let prToast: { weight: number; reps: number } | null = null;
+    const fieldKey = `${id}:${setIndex}`;
+
+    if (!targetSet.completed) {
+      const exerciseUsesLoad =
+        loadPolicyByExerciseId.get(currentExercise.exercise_id) ?? true;
+      if (exerciseUsesLoad) {
+        const parsedWeight =
+          targetSet.weightDraft !== undefined
+            ? parseWeightInput(targetSet.weightDraft)
+            : targetSet.inputWeight;
+        if (parsedWeight === null) {
+          setInvalidField({ key: fieldKey, field: "weight" });
+          toast.error("Ingresa el peso antes de marcar la serie", {
+            description: "Escribe un valor (o 0 si fue sin carga).",
+          });
+          const focusEl =
+            fieldInputRefs.current[`${fieldKey}:weight:mobile`] ??
+            fieldInputRefs.current[`${fieldKey}:weight:desktop`];
+          focusEl?.focus();
+          return;
+        }
+      }
+
+      const parsedReps =
+        targetSet.repsDraft !== undefined
+          ? parseRepsInput(targetSet.repsDraft)
+          : targetSet.reps;
+      if (parsedReps === null || parsedReps <= 0) {
+        setInvalidField({ key: fieldKey, field: "reps" });
+        toast.error("Ingresa las repeticiones antes de marcar la serie", {
+          description: "Debe ser al menos 1 repetición.",
+        });
+        const focusEl =
+          fieldInputRefs.current[`${fieldKey}:reps:mobile`] ??
+          fieldInputRefs.current[`${fieldKey}:reps:desktop`];
+        focusEl?.focus();
+        return;
+      }
+    }
+
+    if (invalidField?.key === fieldKey) {
+      setInvalidField(null);
+    }
+
+    let prToast: {
+      weightKg: number;
+      inputWeight: number;
+      inputUnit: WeightUnit;
+      reps: number;
+    } | null = null;
     let shouldRest = false;
     const restSec = currentExercise.rest_seconds || 90;
 
@@ -550,21 +853,46 @@ export function WorkoutActiveSession({
         return new Map(prev).set(id, updatedSets);
       }
 
-      const safeWeight = sanitizeWeightKg(set.weight);
-      const safeReps = sanitizeRepsCount(set.reps, 1);
+      const unit = set.inputUnit || currentExerciseUnit;
+      const exerciseUsesLoad =
+        loadPolicyByExerciseId.get(currentExercise.exercise_id) ?? true;
+      const parsedInputW = exerciseUsesLoad
+        ? clampWeightForUnit(
+            set.weightDraft !== undefined
+              ? (parseWeightInput(set.weightDraft) ?? 0)
+              : set.inputWeight,
+            unit,
+          )
+        : 0;
+      const safeWeightKg = exerciseUsesLoad
+        ? toCanonicalKg(parsedInputW, unit)
+        : 0;
+      const safeReps = sanitizeRepsCount(
+        set.repsDraft !== undefined ? parseRepsInput(set.repsDraft) : set.reps,
+        1,
+      );
       const isPR = checkForPR(
         currentExercise.exercise_id,
-        safeWeight,
+        safeWeightKg,
         safeReps,
         updatedSets,
         setIndex,
       );
-      set.weight = safeWeight;
+      set.inputUnit = unit;
+      set.inputWeight = parsedInputW;
+      set.weight = safeWeightKg;
+      set.weightDraft = formatWeightNumber(parsedInputW, 2);
       set.reps = safeReps;
+      set.repsDraft = String(safeReps);
       set.completed = true;
       set.isPR = isPR;
-      if (isPR && loadPolicyByExerciseId.get(currentExercise.exercise_id)) {
-        prToast = { weight: safeWeight, reps: safeReps };
+      if (isPR && exerciseUsesLoad) {
+        prToast = {
+          weightKg: safeWeightKg,
+          inputWeight: parsedInputW,
+          inputUnit: unit,
+          reps: safeReps,
+        };
       }
       // Trigger rest after any completed set, UNLESS:
       // 1) All sets of this exercise are done AND next exercise is a superset partner (back-to-back)
@@ -583,8 +911,12 @@ export function WorkoutActiveSession({
 
     queueMicrotask(() => {
       if (prToast) {
+        const prDesc =
+          prToast.inputUnit === "lb"
+            ? `${formatWeightNumber(prToast.inputWeight)} lb (${formatWeightNumber(prToast.weightKg)} kg) × ${prToast.reps} repeticiones`
+            : `${formatWeightNumber(prToast.weightKg)} kg × ${prToast.reps} repeticiones`;
         toast.success("¡Nuevo récord personal!", {
-          description: `${prToast.weight} kg × ${prToast.reps} repeticiones`,
+          description: prDesc,
           icon: <Trophy className="h-5 w-5 text-primary" />,
         });
       }
@@ -684,20 +1016,39 @@ export function WorkoutActiveSession({
   ) => {
     if (!currentExercise) return;
     const id = currentExercise.id.toString();
+    const fieldKey = `${id}:${setIndex}`;
+    if (invalidField?.key === fieldKey && invalidField.field === field) {
+      setInvalidField(null);
+    }
     setSets((prev) => {
       const list = prev.get(id);
       if (!list || !list[setIndex]) return prev;
       const updatedSets = [...list];
       const current = updatedSets[setIndex];
       if (field === "weight") {
+        const unit = current.inputUnit || currentExerciseUnit;
+        const base =
+          current.weightDraft !== undefined
+            ? (parseWeightInput(current.weightDraft) ?? 0)
+            : current.inputWeight;
+        const nextInput = clampWeightForUnit(base + delta, unit);
         updatedSets[setIndex] = {
           ...current,
-          weight: sanitizeWeightKg(sanitizeWeightKg(current.weight) + delta),
+          inputUnit: unit,
+          inputWeight: nextInput,
+          weight: toCanonicalKg(nextInput, unit),
+          weightDraft: formatWeightNumber(nextInput, 2),
         };
       } else {
+        const base =
+          current.repsDraft !== undefined
+            ? (parseRepsInput(current.repsDraft) ?? 0)
+            : current.reps;
+        const nextReps = Math.max(1, Math.min(500, base + delta));
         updatedSets[setIndex] = {
           ...current,
-          reps: Math.max(1, sanitizeRepsCount(current.reps, 1) + delta),
+          reps: nextReps,
+          repsDraft: String(nextReps),
         };
       }
       return new Map(prev).set(id, updatedSets);
@@ -708,16 +1059,27 @@ export function WorkoutActiveSession({
     if (!currentExercise) return;
     const id = currentExercise.id.toString();
     const targetReps = parseTargetReps(currentExercise.reps);
+    const unit = currentExerciseUnit;
     setSets((prev) => {
       const list = prev.get(id) || [];
       const last = list[list.length - 1];
+      const baseKg = sanitizeWeightKg(
+        last?.weight ??
+          getSuggestedWeight(currentExercise.exercise_id, targetReps),
+      );
+      const nextInputWeight =
+        last && last.inputUnit === unit
+          ? clampWeightForUnit(last.inputWeight, unit)
+          : fromCanonicalKg(baseKg, unit);
+      const nextReps = sanitizeRepsCount(last?.reps, targetReps);
       const nextSet: SetLog = {
         setNumber: list.length + 1,
-        weight: sanitizeWeightKg(
-          last?.weight ??
-            getSuggestedWeight(currentExercise.exercise_id, targetReps),
-        ),
-        reps: sanitizeRepsCount(last?.reps, targetReps),
+        weight: toCanonicalKg(nextInputWeight, unit),
+        inputUnit: unit,
+        inputWeight: nextInputWeight,
+        weightDraft: formatWeightNumber(nextInputWeight, 2),
+        reps: nextReps,
+        repsDraft: String(nextReps),
         completed: false,
         isPR: false,
       };
@@ -786,6 +1148,8 @@ export function WorkoutActiveSession({
         exerciseId: string;
         setNumber: number;
         weight: number;
+        inputUnit: WeightUnit;
+        inputWeight: number;
         reps: number;
         isPR?: boolean;
       }[] = [];
@@ -799,10 +1163,17 @@ export function WorkoutActiveSession({
 
         exerciseSets.forEach((set) => {
           if (!set.completed) return;
+          const unit = normalizeWeightUnit(set.inputUnit);
+          const safeInputWeight = clampWeightForUnit(
+            Number.isFinite(set.inputWeight) ? set.inputWeight : set.weight,
+            unit,
+          );
           allCompletedSets.push({
             exerciseId,
             setNumber: Number.isFinite(set.setNumber) ? set.setNumber : 1,
-            weight: sanitizeWeightKg(set.weight),
+            weight: toCanonicalKg(safeInputWeight, unit),
+            inputUnit: unit,
+            inputWeight: safeInputWeight,
             reps: sanitizeRepsCount(set.reps, 1),
             isPR: set.isPR,
           });
@@ -886,19 +1257,51 @@ export function WorkoutActiveSession({
     ).map(([exKey, list]) => [
       exKey,
       Array.isArray(list)
-        ? list.map((s, idx) => ({
-            setNumber:
-              Number.isFinite(s?.setNumber) && s.setNumber > 0
-                ? Math.round(s.setNumber)
-                : idx + 1,
-            weight: sanitizeWeightKg(s?.weight),
-            reps: sanitizeRepsCount(s?.reps, 10),
-            rpe: s?.rpe,
-            completed: Boolean(s?.completed),
-            isPR: Boolean(s?.isPR),
-          }))
+        ? list.map((s, idx) => {
+            const unit = normalizeWeightUnit(
+              s?.inputUnit ?? restoreDraft.unitByExercise?.[exKey],
+            );
+            const canonicalKg = sanitizeWeightKg(s?.weight);
+            const inputW =
+              typeof s?.inputWeight === "number" && Number.isFinite(s.inputWeight)
+                ? clampWeightForUnit(s.inputWeight, unit)
+                : fromCanonicalKg(canonicalKg, unit);
+            const safeReps = sanitizeRepsCount(s?.reps, 10);
+            return {
+              setNumber:
+                Number.isFinite(s?.setNumber) && s.setNumber > 0
+                  ? Math.round(s.setNumber)
+                  : idx + 1,
+              weight: canonicalKg,
+              inputUnit: unit,
+              inputWeight: inputW,
+              weightDraft:
+                typeof s?.weightDraft === "string"
+                  ? s.weightDraft
+                  : formatWeightNumber(inputW, 2),
+              reps: safeReps,
+              repsDraft:
+                typeof s?.repsDraft === "string"
+                  ? s.repsDraft
+                  : String(safeReps),
+              rpe: s?.rpe,
+              completed: Boolean(s?.completed),
+              isPR: Boolean(s?.isPR),
+            };
+          })
         : [],
     ]);
+    if (restoreDraft.unitByExercise) {
+      setUnitByExercise((prev) => ({
+        ...prev,
+        ...Object.fromEntries(
+          Object.entries(restoreDraft.unitByExercise || {}).map(([k, v]) => [
+            k,
+            normalizeWeightUnit(v),
+          ]),
+        ),
+      }));
+    }
     setSets(new Map(sanitizedEntries));
     setRestoreDraft(null);
     setRestoreOpen(false);
@@ -1009,24 +1412,13 @@ export function WorkoutActiveSession({
       )
     : true;
 
-  const previewLabel = (() => {
+  const previewMeta = useMemo(() => {
     const eid = currentExercise?.exercise_id;
-    if (!eid) return "—";
-    
-    // 1. Try to find last session data
+    if (!eid) return { primary: "—", equivalent: null };
     const prev = previousByExercise[eid];
-    if (prev && prev.weight_kg > 0) {
-      return `${prev.weight_kg}×${prev.reps}`;
-    }
-
-    // 2. Fallback to Personal Record (Best ever)
-    const pr = personalRecords.find(p => p.exercise_id === eid);
-    if (pr && pr.weight_kg > 0) {
-      return `PR: ${pr.weight_kg}×${pr.reps}`;
-    }
-
-    return "—";
-  })();
+    const pr = personalRecords.find((p) => p.exercise_id === eid);
+    return formatPreviousMeta(prev, pr, currentExerciseUnit);
+  }, [currentExercise?.exercise_id, previousByExercise, personalRecords, currentExerciseUnit]);
 
   const restSeconds = currentExercise?.rest_seconds || 90;
 
@@ -1716,12 +2108,55 @@ export function WorkoutActiveSession({
               </div>
 
               <div className="flex flex-col gap-3 sm:gap-4">
+                {usesExternalLoad && (
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/80 px-3 py-2 sm:px-4">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                        Unidad de carga
+                      </span>
+                      <span className="text-[11px] font-semibold tabular-nums text-muted-foreground/80 truncate">
+                        Ajuste rápido: ±{getWeightStep(currentExerciseUnit)}{" "}
+                        {currentExerciseUnit}
+                        {currentExerciseUnit === "lb"
+                          ? " · Se guarda en kg"
+                          : ""}
+                      </span>
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label="Unidad de peso"
+                      className="inline-flex shrink-0 items-center rounded-xl border border-border/70 bg-muted/60 p-1"
+                    >
+                      {(["kg", "lb"] as const).map((unit) => {
+                        const active = currentExerciseUnit === unit;
+                        return (
+                          <button
+                            key={unit}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => handleChangeExerciseUnit(unit)}
+                            className={cn(
+                              "min-h-8 min-w-[46px] rounded-lg px-3 text-xs font-black uppercase tracking-wider transition-all active:scale-95",
+                              active
+                                ? "bg-primary text-primary-foreground shadow-xs"
+                                : "text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            {unit}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div
                   className={cn(
                     "hidden items-end lg:grid lg:gap-4 lg:px-5",
                     usesExternalLoad
-                      ? "lg:grid-cols-[2.75rem_5.5rem_1fr_1fr_3rem]"
-                      : "lg:grid-cols-[2.75rem_5.5rem_1fr_3rem]",
+                      ? "lg:grid-cols-[2.75rem_7.25rem_1fr_1fr_3rem]"
+                      : "lg:grid-cols-[2.75rem_7.25rem_1fr_3rem]",
                   )}
                   aria-hidden
                 >
@@ -1733,7 +2168,7 @@ export function WorkoutActiveSession({
                   </span>
                   {usesExternalLoad ? (
                     <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Kg
+                      {currentExerciseUnit === "lb" ? "Lb" : "Kg"}
                     </span>
                   ) : null}
                   <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1749,6 +2184,27 @@ export function WorkoutActiveSession({
                   const canRemoveRow =
                     index >= prescribedSets &&
                     currentSets.length > prescribedSets;
+                  const setUnit = set.inputUnit || currentExerciseUnit;
+                  const step = getWeightStep(setUnit);
+                  const weightDisplayValue =
+                    set.weightDraft !== undefined
+                      ? set.weightDraft
+                      : formatWeightNumber(set.inputWeight, 2);
+                  const repsDisplayValue =
+                    set.repsDraft !== undefined
+                      ? set.repsDraft
+                      : String(Number.isFinite(set.reps) ? set.reps : 10);
+                  const parsedCurrentWeight =
+                    set.weightDraft !== undefined
+                      ? parseWeightInput(set.weightDraft)
+                      : set.inputWeight;
+                  const fieldKey = `${currentExercise.id.toString()}:${index}`;
+                  const isWeightInvalid =
+                    invalidField?.key === fieldKey &&
+                    invalidField.field === "weight";
+                  const isRepsInvalid =
+                    invalidField?.key === fieldKey &&
+                    invalidField.field === "reps";
 
                   return (
                     <Card
@@ -1784,19 +2240,19 @@ export function WorkoutActiveSession({
                                     Meta anterior
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                   <span
                                     className={cn(
                                       "text-sm font-black tabular-nums tracking-tight sm:text-base",
                                       set.completed ? "text-primary" : "text-foreground",
                                     )}
                                   >
-                                    {previewLabel === "—" ? (
+                                    {previewMeta.primary === "—" ? (
                                       <span className="text-xs text-muted-foreground/50 uppercase">
                                         Sin registros
                                       </span>
                                     ) : (
-                                      previewLabel
+                                      previewMeta.primary
                                     )}
                                   </span>
                                   {set.isPR && (
@@ -1806,6 +2262,11 @@ export function WorkoutActiveSession({
                                     </span>
                                   )}
                                 </div>
+                                {previewMeta.equivalent && (
+                                  <span className="text-[11px] font-bold tabular-nums text-muted-foreground">
+                                    {previewMeta.equivalent}
+                                  </span>
+                                )}
                               </div>
                             </div>
 
@@ -1842,56 +2303,69 @@ export function WorkoutActiveSession({
 
                           <div
                             className={cn(
-                              "grid gap-2.5",
+                              "grid items-start gap-2.5",
                               usesExternalLoad ? "grid-cols-2" : "grid-cols-1",
                             )}
                           >
                             {usesExternalLoad && (
                               <div className="flex min-w-0 flex-col gap-1">
                                 <label className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground/70 pl-1">
-                                  Carga (kg)
+                                  Carga ({setUnit})
                                 </label>
                                 <div className="relative flex min-w-0 items-center">
                                   <Button
+                                    type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label="Disminuir peso"
+                                    aria-label={`Disminuir peso en ${step} ${setUnit}`}
                                     className="absolute left-0.5 size-9 rounded-lg text-primary hover:bg-primary/10"
-                                    onClick={() => updateSetValue(index, "weight", -2.5)}
+                                    onClick={() => updateSetValue(index, "weight", -step)}
                                     disabled={set.completed}
                                   >
                                     <Minus className="size-3.5" />
                                   </Button>
                                   <Input
-                                    type="number"
-                                    inputMode="decimal"
-                                    aria-label="Peso en kilogramos"
-                                    value={set.weight}
-                                    onChange={(e) => {
-                                      const val = sanitizeWeightKg(e.target.value);
-                                      setSets((prev) => {
-                                        const id = currentExercise.id.toString();
-                                        const list = prev.get(id);
-                                        if (!list) return prev;
-                                        const copy = [...list];
-                                        copy[index] = { ...copy[index], weight: val };
-                                        return new Map(prev).set(id, copy);
-                                      });
+                                    ref={(el) => {
+                                      fieldInputRefs.current[`${fieldKey}:weight:mobile`] = el;
                                     }}
-                                    className="h-11 min-w-0 w-full rounded-xl border-border/80 bg-muted/40 px-9 text-center text-base font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20"
+                                    type="text"
+                                    inputMode="decimal"
+                                    autoComplete="off"
+                                    placeholder="0"
+                                    aria-label={`Peso en ${setUnit === "lb" ? "libras" : "kilogramos"}`}
+                                    aria-invalid={isWeightInvalid}
+                                    value={weightDisplayValue}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) =>
+                                      handleWeightDraftChange(index, e.target.value)
+                                    }
+                                    onBlur={() => handleWeightDraftBlur(index)}
+                                    className={cn(
+                                      "h-11 min-w-0 w-full rounded-xl border-border/80 bg-muted/40 px-9 text-center text-base font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20",
+                                      isWeightInvalid &&
+                                        "border-destructive ring-2 ring-destructive/30",
+                                    )}
                                     disabled={set.completed}
                                   />
                                   <Button
+                                    type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label="Aumentar peso"
+                                    aria-label={`Aumentar peso en ${step} ${setUnit}`}
                                     className="absolute right-0.5 size-9 rounded-lg text-primary hover:bg-primary/10"
-                                    onClick={() => updateSetValue(index, "weight", 2.5)}
+                                    onClick={() => updateSetValue(index, "weight", step)}
                                     disabled={set.completed}
                                   >
                                     <Plus className="size-3.5" />
                                   </Button>
                                 </div>
+                                {setUnit === "lb" && (
+                                  <span className="pl-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                                    {parsedCurrentWeight !== null
+                                      ? `≈ ${formatWeightNumber(toCanonicalKg(parsedCurrentWeight, "lb"), 1)} kg`
+                                      : "Ingresa peso en lb"}
+                                  </span>
+                                )}
                               </div>
                             )}
 
@@ -1903,6 +2377,7 @@ export function WorkoutActiveSession({
                               </label>
                               <div className="relative flex min-w-0 items-center">
                                 <Button
+                                  type="button"
                                   variant="ghost"
                                   size="icon"
                                   aria-label="Disminuir repeticiones"
@@ -1913,25 +2388,30 @@ export function WorkoutActiveSession({
                                   <Minus className="size-3.5" />
                                 </Button>
                                 <Input
-                                  type="number"
-                                  inputMode="numeric"
-                                  aria-label="Repeticiones"
-                                  value={Number.isFinite(set.reps) ? set.reps : 10}
-                                  onChange={(e) => {
-                                    const val = sanitizeRepsCount(e.target.value, 1);
-                                    setSets((prev) => {
-                                      const id = currentExercise.id.toString();
-                                      const list = prev.get(id);
-                                      if (!list) return prev;
-                                      const copy = [...list];
-                                      copy[index] = { ...copy[index], reps: val };
-                                      return new Map(prev).set(id, copy);
-                                    });
+                                  ref={(el) => {
+                                    fieldInputRefs.current[`${fieldKey}:reps:mobile`] = el;
                                   }}
-                                  className="h-11 min-w-0 w-full rounded-xl border-border/80 bg-muted/40 px-9 text-center text-base font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20"
+                                  type="text"
+                                  inputMode="numeric"
+                                  autoComplete="off"
+                                  placeholder="Reps"
+                                  aria-label="Repeticiones"
+                                  aria-invalid={isRepsInvalid}
+                                  value={repsDisplayValue}
+                                  onFocus={(e) => e.currentTarget.select()}
+                                  onChange={(e) =>
+                                    handleRepsDraftChange(index, e.target.value)
+                                  }
+                                  onBlur={() => handleRepsDraftBlur(index)}
+                                  className={cn(
+                                    "h-11 min-w-0 w-full rounded-xl border-border/80 bg-muted/40 px-9 text-center text-base font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20",
+                                    isRepsInvalid &&
+                                      "border-destructive ring-2 ring-destructive/30",
+                                  )}
                                   disabled={set.completed}
                                 />
                                 <Button
+                                  type="button"
                                   variant="ghost"
                                   size="icon"
                                   aria-label="Aumentar repeticiones"
@@ -1951,8 +2431,8 @@ export function WorkoutActiveSession({
                           className={cn(
                             "hidden items-center lg:grid lg:gap-4",
                             usesExternalLoad
-                              ? "lg:grid-cols-[2.75rem_5.5rem_1fr_1fr_3rem]"
-                              : "lg:grid-cols-[2.75rem_5.5rem_1fr_3rem]",
+                              ? "lg:grid-cols-[2.75rem_7.25rem_1fr_1fr_3rem]"
+                              : "lg:grid-cols-[2.75rem_7.25rem_1fr_3rem]",
                           )}
                         >
                           <div
@@ -1967,63 +2447,84 @@ export function WorkoutActiveSession({
                           </div>
 
                           <div className="flex flex-col items-center text-center">
-                            <span className="text-lg font-black tabular-nums tracking-tight">
-                              {previewLabel === "—" ? (
+                            <span className="text-sm font-black tabular-nums tracking-tight leading-tight">
+                              {previewMeta.primary === "—" ? (
                                 <span className="text-xs text-muted-foreground/40 uppercase">
                                   Sin registros
                                 </span>
                               ) : (
-                                previewLabel
+                                previewMeta.primary
                               )}
                             </span>
+                            {previewMeta.equivalent && (
+                              <span className="mt-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">
+                                {previewMeta.equivalent}
+                              </span>
+                            )}
                           </div>
 
                           {usesExternalLoad && (
-                            <div className="relative flex items-center">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Disminuir peso"
-                                className="absolute left-1 size-10 rounded-lg text-primary hover:bg-primary/10"
-                                onClick={() => updateSetValue(index, "weight", -2.5)}
-                                disabled={set.completed}
-                              >
-                                <Minus className="size-5" />
-                              </Button>
-                              <Input
-                                type="number"
-                                inputMode="decimal"
-                                aria-label="Peso en kilogramos"
-                                value={set.weight}
-                                onChange={(e) => {
-                                  const val = sanitizeWeightKg(e.target.value);
-                                  setSets((prev) => {
-                                    const id = currentExercise.id.toString();
-                                    const list = prev.get(id);
-                                    if (!list) return prev;
-                                    const copy = [...list];
-                                    copy[index] = { ...copy[index], weight: val };
-                                    return new Map(prev).set(id, copy);
-                                  });
-                                }}
-                                className="h-14 w-full rounded-2xl border-border/80 bg-muted/40 px-12 text-center text-xl font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20"
-                                disabled={set.completed}
-                              />
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Aumentar peso"
-                                className="absolute right-1 size-10 rounded-lg text-primary hover:bg-primary/10"
-                                onClick={() => updateSetValue(index, "weight", 2.5)}
-                                disabled={set.completed}
-                              >
-                                <Plus className="size-5" />
-                              </Button>
+                            <div className="flex flex-col gap-1">
+                              <div className="relative flex items-center">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Disminuir peso en ${step} ${setUnit}`}
+                                  className="absolute left-1 size-10 rounded-lg text-primary hover:bg-primary/10"
+                                  onClick={() => updateSetValue(index, "weight", -step)}
+                                  disabled={set.completed}
+                                >
+                                  <Minus className="size-5" />
+                                </Button>
+                                <Input
+                                  ref={(el) => {
+                                    fieldInputRefs.current[`${fieldKey}:weight:desktop`] = el;
+                                  }}
+                                  type="text"
+                                  inputMode="decimal"
+                                  autoComplete="off"
+                                  placeholder="0"
+                                  aria-label={`Peso en ${setUnit === "lb" ? "libras" : "kilogramos"}`}
+                                  aria-invalid={isWeightInvalid}
+                                  value={weightDisplayValue}
+                                  onFocus={(e) => e.currentTarget.select()}
+                                  onChange={(e) =>
+                                    handleWeightDraftChange(index, e.target.value)
+                                  }
+                                  onBlur={() => handleWeightDraftBlur(index)}
+                                  className={cn(
+                                    "h-14 w-full rounded-2xl border-border/80 bg-muted/40 px-12 text-center text-xl font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20",
+                                    isWeightInvalid &&
+                                      "border-destructive ring-2 ring-destructive/30",
+                                  )}
+                                  disabled={set.completed}
+                                />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Aumentar peso en ${step} ${setUnit}`}
+                                  className="absolute right-1 size-10 rounded-lg text-primary hover:bg-primary/10"
+                                  onClick={() => updateSetValue(index, "weight", step)}
+                                  disabled={set.completed}
+                                >
+                                  <Plus className="size-5" />
+                                </Button>
+                              </div>
+                              {setUnit === "lb" && (
+                                <span className="text-center text-[11px] font-semibold tabular-nums text-muted-foreground">
+                                  {parsedCurrentWeight !== null
+                                    ? `≈ ${formatWeightNumber(toCanonicalKg(parsedCurrentWeight, "lb"), 1)} kg`
+                                    : "Ingresa peso en lb"}
+                                </span>
+                              )}
                             </div>
                           )}
 
                           <div className="relative flex items-center">
                             <Button
+                              type="button"
                               variant="ghost"
                               size="icon"
                               aria-label="Disminuir repeticiones"
@@ -2034,25 +2535,30 @@ export function WorkoutActiveSession({
                               <Minus className="size-5" />
                             </Button>
                             <Input
-                              type="number"
-                              inputMode="numeric"
-                              aria-label="Repeticiones"
-                              value={Number.isFinite(set.reps) ? set.reps : 10}
-                              onChange={(e) => {
-                                const val = sanitizeRepsCount(e.target.value, 1);
-                                setSets((prev) => {
-                                  const id = currentExercise.id.toString();
-                                  const list = prev.get(id);
-                                  if (!list) return prev;
-                                  const copy = [...list];
-                                  copy[index] = { ...copy[index], reps: val };
-                                  return new Map(prev).set(id, copy);
-                                });
+                              ref={(el) => {
+                                fieldInputRefs.current[`${fieldKey}:reps:desktop`] = el;
                               }}
-                              className="h-14 w-full rounded-2xl border-border/80 bg-muted/40 px-12 text-center text-xl font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20"
+                              type="text"
+                              inputMode="numeric"
+                              autoComplete="off"
+                              placeholder="Reps"
+                              aria-label="Repeticiones"
+                              aria-invalid={isRepsInvalid}
+                              value={repsDisplayValue}
+                              onFocus={(e) => e.currentTarget.select()}
+                              onChange={(e) =>
+                                handleRepsDraftChange(index, e.target.value)
+                              }
+                              onBlur={() => handleRepsDraftBlur(index)}
+                              className={cn(
+                                "h-14 w-full rounded-2xl border-border/80 bg-muted/40 px-12 text-center text-xl font-black tabular-nums transition-all focus:bg-background focus:ring-primary/20",
+                                isRepsInvalid &&
+                                  "border-destructive ring-2 ring-destructive/30",
+                              )}
                               disabled={set.completed}
                             />
                             <Button
+                              type="button"
                               variant="ghost"
                               size="icon"
                               aria-label="Aumentar repeticiones"

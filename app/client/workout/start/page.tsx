@@ -7,6 +7,7 @@ import {
   sortRoutineDaysByDayNumber,
 } from "@/lib/next-routine-day";
 import type { RoutineDay, RoutineExercise } from "@/lib/types";
+import { normalizeWeightUnit, type PreviousExerciseLoad } from "@/lib/weight-units";
 import { WorkoutActiveSession } from "./workout-active-session";
 
 export default async function WorkoutStartPage() {
@@ -149,10 +150,7 @@ export default async function WorkoutStartPage() {
   }
 
   /** Última serie de cada ejercicio en la última sesión en que realizó ese ejercicio (previa en UI + sugerencia de peso). */
-  const previousByExercise: Record<
-    string,
-    { weight_kg: number; reps: number }
-  > = {};
+  const previousByExercise: Record<string, PreviousExerciseLoad> = {};
 
   const targetExerciseIds = [
     ...new Set(
@@ -166,7 +164,7 @@ export default async function WorkoutStartPage() {
     const { data: rawLogs } = await supabase
       .from("exercise_logs")
       .select(
-        "exercise_id, weight_kg, reps, set_number, workout_session_id, created_at, workout_sessions!inner(client_id, status)",
+        "exercise_id, weight_kg, input_unit, input_weight, reps, set_number, workout_session_id, created_at, workout_sessions!inner(client_id, status)",
       )
       .eq("workout_sessions.client_id", client.id)
       .eq("workout_sessions.status", "completed")
@@ -177,7 +175,13 @@ export default async function WorkoutStartPage() {
     const latestSessionByExercise = new Map<string, string>();
     const best = new Map<
       string,
-      { weight_kg: number; reps: number; set_number: number }
+      {
+        weight_kg: number;
+        reps: number;
+        set_number: number;
+        input_unit: "kg" | "lb";
+        input_weight: number | null;
+      }
     >();
 
     for (const row of rawLogs || []) {
@@ -195,15 +199,27 @@ export default async function WorkoutStartPage() {
       const sn = Number(row.set_number ?? 0);
       const cur = best.get(eid);
       if (!cur || sn >= cur.set_number) {
+        const rawInputW =
+          row.input_weight !== null && row.input_weight !== undefined
+            ? Number(row.input_weight)
+            : null;
         best.set(eid, {
           weight_kg: Number(row.weight_kg ?? 0),
           reps: Number(row.reps ?? 0),
           set_number: sn,
+          input_unit: normalizeWeightUnit(row.input_unit),
+          input_weight:
+            rawInputW !== null && Number.isFinite(rawInputW) ? rawInputW : null,
         });
       }
     }
     for (const [eid, v] of best) {
-      previousByExercise[eid] = { weight_kg: v.weight_kg, reps: v.reps };
+      previousByExercise[eid] = {
+        weight_kg: v.weight_kg,
+        reps: v.reps,
+        input_unit: v.input_unit,
+        input_weight: v.input_weight,
+      };
     }
   }
 

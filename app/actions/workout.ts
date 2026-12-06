@@ -19,11 +19,19 @@ import {
 import { exerciseUsesExternalLoad } from "@/lib/exercise-tracking";
 import { didCompleteMicrocycle } from "@/lib/next-routine-day";
 import { notifyUser } from "@/lib/push";
+import {
+  clampWeightForUnit,
+  normalizeWeightUnit,
+  toCanonicalKg,
+  type WeightUnit,
+} from "@/lib/weight-units";
 
 interface SetData {
   exerciseId: string;
   setNumber: number;
   weight: number;
+  inputUnit?: WeightUnit;
+  inputWeight?: number;
   reps: number;
   rpe?: number;
   isWarmup?: boolean;
@@ -110,20 +118,37 @@ export async function completeWorkoutSession(data: WorkoutCompletionData) {
     return { success: false, error: "No autorizado" };
   }
 
-  // Create workout session (saneado estrictamente contra NaN/Infinity/"Al fallo")
+  // Create workout session (saneado estrictamente contra NaN/Infinity/"Al fallo" + conversión canónica a kg)
   const sanitizedSets = (data.sets || []).map((set, idx) => {
+    const inputUnit = normalizeWeightUnit(set.inputUnit);
     const rawW = typeof set.weight === "number" ? set.weight : Number(set.weight);
+    const rawInputW =
+      set.inputWeight !== undefined && set.inputWeight !== null
+        ? Number(set.inputWeight)
+        : Number.NaN;
     const rawR = typeof set.reps === "number" ? set.reps : Number(set.reps);
     const rawNum =
       typeof set.setNumber === "number" ? set.setNumber : Number(set.setNumber);
+
+    const safeInputWeight =
+      Number.isFinite(rawInputW) && rawInputW >= 0
+        ? clampWeightForUnit(rawInputW, inputUnit)
+        : null;
+
+    const canonicalWeightKg =
+      safeInputWeight !== null
+        ? toCanonicalKg(safeInputWeight, inputUnit)
+        : Number.isFinite(rawW) && rawW >= 0
+          ? toCanonicalKg(rawW, "kg")
+          : 0;
+
     return {
       ...set,
       setNumber:
         Number.isFinite(rawNum) && rawNum > 0 ? Math.round(rawNum) : idx + 1,
-      weight:
-        Number.isFinite(rawW) && rawW >= 0
-          ? Math.round(rawW * 100) / 100
-          : 0,
+      weight: canonicalWeightKg,
+      inputUnit,
+      inputWeight: safeInputWeight ?? canonicalWeightKg,
       reps: Number.isFinite(rawR) && rawR >= 0 ? Math.round(rawR) : 0,
     };
   });
@@ -255,6 +280,8 @@ export async function completeWorkoutSession(data: WorkoutCompletionData) {
     exercise_name: nameById.get(set.exerciseId) ?? "",
     set_number: set.setNumber,
     weight_kg: set.weight,
+    input_unit: set.inputUnit,
+    input_weight: set.inputWeight,
     reps: set.reps,
     rpe: set.rpe,
     is_warmup: set.isWarmup || false,

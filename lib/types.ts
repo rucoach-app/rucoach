@@ -161,6 +161,8 @@ export interface ExerciseLog {
   exercise_id: string
   set_number: number
   weight_kg?: number // DB name: weight
+  input_unit?: 'kg' | 'lb'
+  input_weight?: number | null
   reps?: number
   rpe?: number
   is_warmup: boolean

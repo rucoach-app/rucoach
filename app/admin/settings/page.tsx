@@ -82,27 +82,27 @@ export default async function AdminSettingsPage({
       <div className={cn(ADMIN_DATA_PAGE_SHELL, "space-y-8")}>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
           <Tabs defaultValue={defaultTab} className="flex flex-col gap-6">
-            <TabsList className="no-scrollbar flex h-auto w-full sm:w-fit items-center justify-start overflow-x-auto rounded-2xl border border-border/40 bg-muted/50 p-1 shadow-sm">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 shadow-sm sm:flex sm:w-fit sm:items-center">
               <TabsTrigger
                 value="profile"
-                className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold data-[state=active]:shadow-md sm:min-h-10 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
               >
-                <User className="size-4" />
-                Mi perfil
+                <User className="size-4 shrink-0" />
+                <span className="truncate">Perfil</span>
               </TabsTrigger>
               <TabsTrigger
                 value="plans"
-                className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold data-[state=active]:shadow-md sm:min-h-10 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
               >
-                <CreditCard className="size-4" />
-                Planes y Tarifas
+                <CreditCard className="size-4 shrink-0" />
+                <span className="truncate">Planes</span>
               </TabsTrigger>
               <TabsTrigger
                 value="general"
-                className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold data-[state=active]:shadow-md sm:min-h-10 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
               >
-                <Settings className="size-4" />
-                General
+                <Settings className="size-4 shrink-0" />
+                <span className="truncate">General</span>
               </TabsTrigger>
             </TabsList>
             <TabsContent value="profile" className="mt-0">

@@ -759,22 +759,27 @@ export function UserProfileContent({
 
       {/* ─── TABS NAVIGATION ─── */}
       <Tabs defaultValue="account" className="flex flex-col gap-5">
-        <TabsList className="no-scrollbar flex h-auto w-full items-center justify-start overflow-x-auto rounded-2xl border border-border/60 bg-muted/50 p-1 sm:w-fit">
+        <TabsList
+          className={cn(
+            "grid h-auto w-full gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 sm:flex sm:w-fit sm:items-center",
+            membershipInfo ? "grid-cols-4" : "grid-cols-3",
+          )}
+        >
           <TabsTrigger
             value="account"
-            className="min-h-10 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs font-bold sm:px-4 sm:text-sm"
+            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
           >
-            <User className="size-3.5 sm:size-4" />
-            Cuenta
+            <User className="size-4 shrink-0" />
+            <span className="truncate">Cuenta</span>
           </TabsTrigger>
           <TabsTrigger
             value="training"
-            className="min-h-10 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs font-bold sm:px-4 sm:text-sm"
+            className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
           >
-            <Dumbbell className="size-3.5 sm:size-4" />
-            Entreno
+            <Dumbbell className="size-4 shrink-0" />
+            <span className="truncate">Entreno</span>
             {activePainReports.length > 0 && (
-              <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-amber-500/20 text-[10px] font-black text-amber-500">
+              <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-amber-500/20 text-[9px] font-black text-amber-500 sm:static sm:ml-0.5">
                 {activePainReports.length}
               </span>
             )}
@@ -782,18 +787,18 @@ export function UserProfileContent({
           {membershipInfo && (
             <TabsTrigger
               value="membership"
-              className="min-h-10 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs font-bold sm:px-4 sm:text-sm"
+              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
             >
-              <CreditCard className="size-3.5 sm:size-4" />
-              Membresía
+              <CreditCard className="size-4 shrink-0" />
+              <span className="truncate">Plan</span>
             </TabsTrigger>
           )}
           <TabsTrigger
             value="security"
-            className="min-h-10 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs font-bold sm:px-4 sm:text-sm"
+            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
           >
-            <Lock className="size-3.5 sm:size-4" />
-            Seguridad
+            <Lock className="size-4 shrink-0" />
+            <span className="truncate">Seguridad</span>
           </TabsTrigger>
         </TabsList>
 
@@ -935,12 +940,12 @@ export function UserProfileContent({
                   <div
                     role="radiogroup"
                     aria-label="Unidad de peso por defecto"
-                    className="grid grid-cols-2 gap-2 rounded-xl border border-border/70 bg-background/80 p-1"
+                    className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/70 bg-background/80 p-1"
                   >
                     {(
                       [
-                        { value: "kg", title: "Kilogramos (KG)", sub: "Por defecto · ±1 kg" },
-                        { value: "lb", title: "Libras (LB)", sub: "Conversión auto · ±2.5 lb" },
+                        { value: "kg", label: "KG", hint: "±1 kg" },
+                        { value: "lb", label: "LB", hint: "±2.5 lb" },
                       ] as const
                     ).map((opt) => {
                       const active =
@@ -959,24 +964,24 @@ export function UserProfileContent({
                             })
                           }
                           className={cn(
-                            "flex min-h-12 flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition-all",
+                            "flex h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-center transition-all whitespace-nowrap",
                             active
                               ? "bg-primary text-primary-foreground shadow-xs"
                               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                           )}
                         >
                           <span className="text-xs font-black uppercase tracking-wider">
-                            {opt.title}
+                            {opt.label}
                           </span>
                           <span
                             className={cn(
-                              "mt-0.5 text-[10px] font-medium",
+                              "text-[11px] font-semibold tabular-nums",
                               active
                                 ? "text-primary-foreground/80"
                                 : "text-muted-foreground",
                             )}
                           >
-                            {opt.sub}
+                            · {opt.hint}
                           </span>
                         </button>
                       );

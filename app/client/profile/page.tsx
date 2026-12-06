@@ -29,7 +29,7 @@ export default async function ClientProfilePage() {
     supabase
       .from("clients")
       .select(
-        "id, phone, birth_date, gender, status, membership_start, membership_end, current_plan_id, membership_plans(name, price, duration_days, description)",
+        "id, phone, birth_date, gender, status, total_sessions, membership_start, membership_end, current_plan_id, membership_plans(name, price, duration_days, description)",
       )
       .eq("user_id", user.id)
       .maybeSingle(),
@@ -125,6 +125,7 @@ export default async function ClientProfilePage() {
           userId={user.id}
           userEmail={user.email ?? ""}
           clientId={client?.id}
+          totalSessions={Number(client?.total_sessions ?? 0)}
           membershipInfo={membershipInfo}
           paymentHistory={paymentHistory}
         />

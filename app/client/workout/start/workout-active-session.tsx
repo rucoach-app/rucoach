@@ -137,6 +137,7 @@ interface WorkoutActiveSessionProps {
   routineName: string;
   previousByExercise: Record<string, PreviousExerciseLoad>;
   personalRecords: PersonalRecord[];
+  preferredWeightUnit?: WeightUnit;
 }
 
 interface SetLog {
@@ -190,6 +191,7 @@ export function WorkoutActiveSession({
   routineName,
   previousByExercise,
   personalRecords,
+  preferredWeightUnit = "kg",
 }: WorkoutActiveSessionProps) {
   const router = useRouter();
   const exercises = useMemo(
@@ -302,13 +304,13 @@ export function WorkoutActiveSession({
   const currentExercise = exercises[currentExerciseIndex];
   const currentSets = sets.get(currentExercise?.id?.toString()) || [];
   const currentExerciseUnit: WeightUnit = useMemo(() => {
-    if (!currentExercise) return "kg";
+    if (!currentExercise) return preferredWeightUnit;
     const key = currentExercise.id.toString();
     if (unitByExercise[key]) return unitByExercise[key];
     const prevUnit = previousByExercise[currentExercise.exercise_id]?.input_unit;
     if (prevUnit === "lb" || prevUnit === "kg") return prevUnit;
-    return "kg";
-  }, [currentExercise, unitByExercise, previousByExercise]);
+    return preferredWeightUnit;
+  }, [currentExercise, unitByExercise, previousByExercise, preferredWeightUnit]);
 
   useEffect(() => {
     try {

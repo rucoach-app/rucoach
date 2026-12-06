@@ -29,8 +29,17 @@ export default async function AdminSettingsPage({
       : "profile";
 
   const supabase = await createClient();
+  const sevenDaysAgoIso = new Date(
+    Date.now() - 7 * 24 * 60 * 60 * 1000,
+  ).toISOString();
 
-  const [{ data: gymSettings }, { data: membershipPlans }] = await Promise.all([
+  const [
+    { data: gymSettings },
+    { data: membershipPlans },
+    activeClientsRes,
+    routinesRes,
+    weeklySessionsRes,
+  ] = await Promise.all([
     supabase
       .from("gym_settings")
       .select("gym_name, phone, schedule, currency, timezone")
@@ -40,6 +49,16 @@ export default async function AdminSettingsPage({
       .from("membership_plans")
       .select("id, name, duration_days, price, description, is_active, coach_id")
       .order("price", { ascending: true }),
+    supabase
+      .from("clients")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "active"),
+    supabase.from("routines").select("id", { count: "exact", head: true }),
+    supabase
+      .from("workout_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "completed")
+      .gte("created_at", sevenDaysAgoIso),
   ]);
 
   const normalizedPlans = (membershipPlans ?? []).map((p) => ({
@@ -89,8 +108,15 @@ export default async function AdminSettingsPage({
             <TabsContent value="profile" className="mt-0">
               <CoachProfileSettings
                 userId={user.id}
+                userEmail={user.email ?? ""}
                 initialFullName={profile?.full_name}
                 initialAvatarUrl={profile?.avatar_url}
+                gymName={gymSettings?.gym_name ?? "RU Coach"}
+                stats={{
+                  activeClients: activeClientsRes.count ?? 0,
+                  routines: routinesRes.count ?? 0,
+                  weeklySessions: weeklySessionsRes.count ?? 0,
+                }}
               />
             </TabsContent>
             <TabsContent value="plans" className="mt-0">

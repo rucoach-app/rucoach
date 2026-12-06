@@ -24,8 +24,8 @@ export default async function WorkoutStartPage() {
 
   if (!client) redirect("/client/dashboard");
 
-  // Wave 1: Fetch active client routine graph, last session and personal records in a single parallel wave
-  const [crRes, lastSessionRes, prsRes] = await Promise.all([
+  // Wave 1: Fetch active client routine graph, last session, personal records and profile preference in parallel
+  const [crRes, lastSessionRes, prsRes, profilePrefRes] = await Promise.all([
     supabase
       .from("client_routines")
       .select(
@@ -62,7 +62,16 @@ export default async function WorkoutStartPage() {
       .from("personal_records")
       .select("*")
       .eq("client_id", client.id),
+    supabase
+      .from("profiles")
+      .select("preferred_weight_unit")
+      .eq("id", user.id)
+      .maybeSingle(),
   ]);
+
+  const preferredWeightUnit = normalizeWeightUnit(
+    profilePrefRes.data?.preferred_weight_unit,
+  );
 
   const activeLink = crRes.data;
   const rawRoutine = Array.isArray(activeLink?.routines)
@@ -231,6 +240,7 @@ export default async function WorkoutStartPage() {
       routineName={routine.name}
       previousByExercise={previousByExercise}
       personalRecords={personalRecords}
+      preferredWeightUnit={preferredWeightUnit}
     />
   );
 }

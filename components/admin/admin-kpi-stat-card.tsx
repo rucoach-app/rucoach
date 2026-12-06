@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils'
 export type AdminKpiStatTone = 'neutral' | 'primary' | 'success' | 'warning' | 'destructive'
 
 const iconWell: Record<AdminKpiStatTone, string> = {
-  neutral: 'border border-transparent bg-muted/50 text-foreground',
-  primary: 'border border-primary/20 bg-primary/10 text-primary',
-  success: 'border border-success/20 bg-success/10 text-success',
-  warning: 'border border-warning/20 bg-warning/10 text-warning',
-  destructive: 'border border-destructive/20 bg-destructive/10 text-destructive',
+  neutral: 'border border-primary/25 bg-primary/12 text-primary',
+  primary: 'border border-primary/25 bg-primary/12 text-primary',
+  success: 'border border-success/25 bg-success/12 text-success',
+  warning: 'border border-warning/25 bg-warning/12 text-warning',
+  destructive: 'border border-destructive/25 bg-destructive/12 text-destructive',
 }
 
 type AdminKpiStatCardProps = {
@@ -45,34 +45,36 @@ export function AdminKpiStatCard({
   return (
     <Card
       className={cn(
-        'py-0 gap-0 min-w-0 overflow-visible rounded-2xl border-border/50 bg-card/60 backdrop-blur-xl shadow-sm transition-shadow hover:shadow-md',
+        'py-0 gap-0 min-w-0 overflow-visible rounded-3xl border-border/80 bg-card shadow-sm transition-all hover:border-primary/35',
         className,
       )}
     >
-      <CardHeader className="flex flex-row items-start gap-3 p-4 pb-2">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 p-4 pb-2">
         <div
           className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4 [&_svg]:shrink-0',
+            'flex size-9 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4 [&_svg]:shrink-0',
             iconWell[tone],
           )}
           aria-hidden
         >
           <Icon />
         </div>
-        {badge ? <div className="min-w-0 flex-1 text-right">{badge}</div> : null}
+        {badge ? <div className="min-w-0 text-right">{badge}</div> : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-1 p-4 pt-0">
+      <CardContent className="flex flex-col gap-1 p-4 pt-1">
         <p
           className={cn(
-            'text-2xl font-bold tabular-nums tracking-tight sm:text-3xl',
+            'text-2xl font-black tabular-nums tracking-tight sm:text-3xl',
             valueClassName,
           )}
         >
           {value}
         </p>
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </p>
         {description ? (
-          <p className="text-xs text-muted-foreground/90">{description}</p>
+          <p className="text-xs text-muted-foreground/85">{description}</p>
         ) : null}
       </CardContent>
     </Card>

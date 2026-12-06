@@ -183,40 +183,44 @@ export function ClientDashboardContent({
         <section className="order-1 xl:order-2 flex min-w-0 flex-col gap-4 sm:gap-6 lg:gap-8 lg:col-span-12 xl:col-span-8">
           <div className="flex flex-col gap-3.5 sm:gap-4">
             {weekDaysStatus.length > 0 && (
-              <Card className="overflow-hidden border-border/80 shadow-sm ring-1 ring-primary/5 rounded-3xl bg-card/90">
-                <CardContent className="p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4">
+              <Card className="relative overflow-hidden border-border/80 shadow-md rounded-3xl bg-card">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-20 -right-16 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_14%,transparent)_0%,transparent_70%)]"
+                />
+                <CardContent className="relative z-10 p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="flex size-7 sm:size-8 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary shrink-0">
-                        <Flame className="size-3.5 sm:size-4" aria-hidden />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex size-8 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary shrink-0">
+                        <Flame className="size-4" aria-hidden />
                       </div>
-                      <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-foreground truncate">
+                      <span className="text-xs font-black uppercase tracking-[0.16em] text-foreground truncate">
                         Meta Semanal
                       </span>
                     </div>
                     <span
                       className={cn(
-                        "rounded-xl px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-wider tabular-nums whitespace-nowrap shrink-0",
+                        "rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-wider tabular-nums whitespace-nowrap shrink-0",
                         workoutsThisWeek >= weeklyTarget
-                          ? "bg-success/15 text-success border border-success/30"
-                          : "bg-primary/10 text-primary border border-primary/20",
+                          ? "bg-success/15 text-success border border-success/35"
+                          : "bg-primary/12 text-primary border border-primary/25",
                       )}
                     >
                       {workoutsThisWeek} / {weeklyTarget} esta semana
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
+                  <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
                     {weekDaysStatus.map((day) => (
                       <div
                         key={day.dateStr}
                         className={cn(
-                          "flex flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl py-2 sm:py-2.5 px-0.5 sm:px-1 border transition-all",
+                          "flex flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-2xl py-2 sm:py-2.5 px-0.5 sm:px-1 border transition-all",
                           day.completed
-                            ? "border-success/40 bg-success/10 text-success shadow-xs"
+                            ? "border-success/40 bg-success/12 text-success shadow-2xs"
                             : day.isToday
-                              ? "border-primary/60 bg-primary/10 text-primary ring-2 ring-primary/20"
-                              : "border-border/40 bg-muted/10 text-muted-foreground/60",
+                              ? "border-primary/60 bg-primary/12 text-primary ring-2 ring-primary/20"
+                              : "border-border/60 bg-background/70 text-muted-foreground/70",
                         )}
                       >
                         <span className="text-[10px] font-black uppercase tracking-widest">
@@ -263,14 +267,14 @@ export function ClientDashboardContent({
           <ClientWorkoutChart data={chartData} />
 
           {userAchievements.length > 0 ? (
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl bg-card/60 backdrop-blur-sm">
-              <CardHeader className="pb-4 pt-6 px-6 sm:px-8">
+            <Card className="overflow-hidden border-border/80 shadow-md rounded-3xl bg-card">
+              <CardHeader className="pb-3 pt-5 px-5 sm:px-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex size-8 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary shrink-0">
+                    <div className="flex size-8 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary shrink-0">
                       <Award className="size-4" aria-hidden />
                     </div>
-                    <CardTitle className="text-lg font-black tracking-tight">Hitos Recientes</CardTitle>
+                    <CardTitle className="text-base sm:text-lg font-black tracking-tight">Hitos Recientes</CardTitle>
                   </div>
                   <Button
                     variant="ghost"

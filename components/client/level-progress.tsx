@@ -22,31 +22,34 @@ export function LevelProgress({ levelInfo, username, avatarUrl }: LevelProgressP
   const levelName = getLevelName(levelInfo.level)
 
   return (
-    <Card className="@container/level py-0 gap-0 overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl bg-card/60 backdrop-blur-sm transition-all hover:bg-card">
-      <CardContent className="p-4 sm:p-6 @md/level:p-8">
-        <div className="flex flex-col items-center gap-3.5 sm:gap-5 @md/level:flex-row @md/level:items-start @md/level:gap-8">
+    <Card className="@container/level relative py-0 gap-0 overflow-hidden border-border/80 shadow-md rounded-3xl bg-card transition-all hover:border-primary/30">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 -right-20 size-52 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent)_0%,transparent_70%)]"
+      />
+      <CardContent className="relative z-10 p-4 sm:p-6 @md/level:p-7">
+        <div className="flex flex-col items-center gap-3.5 sm:gap-5 @md/level:flex-row @md/level:items-start @md/level:gap-7">
           <div className="relative group shrink-0">
-            <div className="absolute inset-x-0 bottom-0 top-0 bg-primary/20 blur-2xl rounded-full scale-0 group-hover:scale-125 transition-transform duration-500" />
             <CircularProgress
               value={levelInfo.progress}
-              size={110}
-              strokeWidth={6}
+              size={104}
+              strokeWidth={5.5}
               showValue={false}
               className="text-primary relative z-10"
             >
-              <div className="relative size-[90px] overflow-hidden rounded-full border-4 border-background shadow-xl">
+              <div className="relative size-[84px] overflow-hidden rounded-full border-2 border-border/70 bg-muted shadow-lg">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
                     alt={username ? `Foto de ${username}` : 'Foto de perfil'}
-                    width={90}
-                    height={90}
-                    className="size-full object-cover transition-transform group-hover:scale-110 duration-500"
-                    sizes="90px"
+                    width={84}
+                    height={84}
+                    className="size-full object-cover transition-transform group-hover:scale-105 duration-300"
+                    sizes="84px"
                   />
                 ) : (
                   <div
-                    className="flex size-full items-center justify-center bg-primary text-3xl font-black text-primary-foreground"
+                    className="flex size-full items-center justify-center bg-primary text-2xl font-black text-primary-foreground"
                     aria-hidden
                   >
                     {username?.[0]?.toUpperCase() || '?'}
@@ -55,43 +58,56 @@ export function LevelProgress({ levelInfo, username, avatarUrl }: LevelProgressP
               </div>
             </CircularProgress>
 
-            <div className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full border-3 border-background bg-primary text-xs font-black text-primary-foreground shadow-lg z-20">
+            <div className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full border-2 border-card bg-primary text-xs font-black text-primary-foreground shadow-md z-20 tabular-nums">
               {levelInfo.level}
             </div>
           </div>
 
-          <div className="flex w-full min-w-0 flex-1 flex-col gap-3 sm:gap-5 text-center @md/level:text-left">
-            <div className="flex flex-col items-center gap-2 @md/level:flex-row @md/level:items-center @md/level:justify-between">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Atleta de Élite</span>
-                <h3 className="text-2xl font-black tracking-tight text-foreground truncate">{username || 'Tu progreso'}</h3>
+          <div className="flex w-full min-w-0 flex-1 flex-col gap-3 sm:gap-4 text-center @md/level:text-left">
+            <div className="flex flex-col items-center gap-1.5 @md/level:flex-row @md/level:items-center @md/level:justify-between">
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">
+                  Nivel {levelInfo.level} · RU Coach
+                </span>
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight text-foreground truncate">
+                  {username || 'Tu progreso'}
+                </h3>
               </div>
-              <Badge className="w-fit shrink-0 font-black text-[10px] uppercase tracking-widest px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full">
+              <Badge className="w-fit shrink-0 font-black text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-primary/12 text-primary border border-primary/25 rounded-full">
                 {levelName}
               </Badge>
             </div>
 
-            <div className="flex flex-col gap-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-black uppercase tracking-wider text-muted-foreground/60">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <Activity className="size-3.5 text-primary shrink-0" aria-hidden />
                   Experiencia
                 </span>
-                <span className="tabular-nums text-foreground">
-                  {levelInfo.currentXP.toLocaleString()} <span className="text-muted-foreground/40 font-bold mx-0.5">/</span> {levelInfo.xpForNextLevel.toLocaleString()} XP
+                <span className="tabular-nums text-foreground font-black">
+                  {levelInfo.currentXP.toLocaleString('es-MX')}{' '}
+                  <span className="text-muted-foreground/50 font-semibold mx-0.5">/</span>{' '}
+                  {levelInfo.xpForNextLevel.toLocaleString('es-MX')} XP
                 </span>
               </div>
-              <div className="relative h-2.5 w-full bg-muted rounded-full overflow-hidden">
+              <div className="relative h-2 w-full bg-muted rounded-full overflow-hidden">
                 <Progress value={levelInfo.progress} className="size-full" />
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.2)_50%,transparent_100%)] animate-shimmer" />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <p className="text-xs font-medium text-muted-foreground italic">
-                  Próximo objetivo: <span className="text-foreground font-black tabular-nums">{xpRemaining.toLocaleString()} XP</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Faltan{' '}
+                  <span className="text-foreground font-black tabular-nums">
+                    {xpRemaining.toLocaleString('es-MX')} XP
+                  </span>
                 </p>
-                <Button variant="ghost" size="sm" asChild className="h-8 px-3 rounded-full font-black text-[10px] uppercase tracking-wider hover:bg-primary/5 hover:text-primary transition-all">
-                  <Link href="/client/achievements" className="flex items-center gap-1.5">
-                    Ver mis hitos
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="h-8 px-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider text-primary hover:bg-primary/10 hover:text-primary transition-all"
+                >
+                  <Link href="/client/achievements" className="flex items-center gap-1">
+                    Ver hitos
                     <ChevronRight className="size-3.5" />
                   </Link>
                 </Button>

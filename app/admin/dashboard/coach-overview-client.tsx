@@ -429,10 +429,10 @@ export function CoachOverviewClient({
           </Card>
         ) : (
           <>
-            <Card className="py-0 gap-0 rounded-2xl border-border/50 bg-card/60 backdrop-blur-xl shadow-sm">
+            <Card className="py-0 gap-0 rounded-3xl border-border/80 bg-card shadow-sm">
               <CardHeader className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
                 <div className="min-w-0 flex-1">
-                  <CardTitle className="text-sm font-bold tracking-tight text-foreground">
+                  <CardTitle className="text-sm font-black tracking-tight text-foreground">
                     Filtros
                   </CardTitle>
                   <CardDescription className="text-xs sm:text-sm">
@@ -448,33 +448,33 @@ export function CoachOverviewClient({
                     }}
                     className="hidden sm:block"
                   >
-                    <TabsList className="inline-flex w-auto bg-card/60 backdrop-blur-xl p-1 h-12 rounded-[1rem] border border-border/50 shadow-sm">
+                    <TabsList className="inline-flex w-auto bg-muted/50 p-1 h-auto rounded-2xl border border-border/60">
                       <TabsTrigger
                         value="all"
-                        className="rounded-lg px-3.5 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                        className="flex-none shrink-0 rounded-xl px-3.5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold transition-all gap-2 text-xs font-bold"
                       >
-                        <Users className="size-4" />
+                        <Users className="size-3.5" />
                         Todos
                       </TabsTrigger>
                       <TabsTrigger
                         value="activeWeek"
-                        className="rounded-lg px-3.5 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                        className="flex-none shrink-0 rounded-xl px-3.5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold transition-all gap-2 text-xs font-bold"
                       >
-                        <Zap className="size-4" />
+                        <Zap className="size-3.5" />
                         Activos 7d
                       </TabsTrigger>
                       <TabsTrigger
                         value="inactive3"
-                        className="rounded-lg px-3.5 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                        className="flex-none shrink-0 rounded-xl px-3.5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold transition-all gap-2 text-xs font-bold"
                       >
-                        <Clock className="size-4" />
+                        <Clock className="size-3.5" />
                         Baja actividad
                       </TabsTrigger>
                       <TabsTrigger
                         value="attention"
-                        className="rounded-lg px-3.5 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                        className="flex-none shrink-0 rounded-xl px-3.5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold transition-all gap-2 text-xs font-bold"
                       >
-                        <AlertCircle className="size-4" />
+                        <AlertCircle className="size-3.5" />
                         Atención
                       </TabsTrigger>
                     </TabsList>

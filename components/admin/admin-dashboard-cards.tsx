@@ -135,51 +135,55 @@ export function AdminDashboardCards({
         />
       </div>
 
-      <Card className="overflow-hidden py-0 gap-0 rounded-2xl border-border/50 bg-card/60 backdrop-blur-xl shadow-sm">
-        <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-4 border-b border-border/40">
+      <Card className="relative overflow-hidden py-0 gap-0 rounded-3xl border-border/80 bg-card shadow-md">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -left-20 size-52 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_14%,transparent)_0%,transparent_70%)]"
+        />
+        <CardHeader className="relative z-10 p-4 pb-3 sm:p-5 sm:pb-4 border-b border-border/50">
           <div className="flex flex-wrap items-center gap-2">
-            <CardTitle className="text-base font-bold tracking-tight">Seguimiento</CardTitle>
+            <CardTitle className="text-base font-black tracking-tight">Seguimiento</CardTitle>
             {attentionCount > 0 ? (
-              <Badge variant="destructive" className="gap-1 font-semibold">
+              <Badge variant="destructive" className="gap-1 rounded-full font-bold">
                 <AlertTriangle className="size-3.5" />
                 {attentionCount} prioritaria{attentionCount !== 1 ? 's' : ''}
               </Badge>
             ) : (
-              <Badge variant="outline" className="font-medium text-muted-foreground">
+              <Badge variant="outline" className="rounded-full border-success/35 bg-success/12 font-bold text-success">
                 Sin alertas críticas
               </Badge>
             )}
           </div>
           <CardDescription className="text-xs sm:text-sm">
-            Basado en sesiones reales, rutina asignada y estado del plan — no son estimaciones.
+            Basado en sesiones reales, rutina asignada y estado del plan.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="relative z-10 p-0">
           <div className="grid gap-0 sm:grid-cols-2">
             <div className="flex flex-col gap-3 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground">
                 <Flame className="size-3.5 text-primary" />
                 Mayor constancia (30 días)
               </div>
-              <p className="truncate text-lg font-bold leading-tight">
+              <p className="truncate text-lg font-black leading-tight text-foreground">
                 {mostActiveClientName || '—'}
               </p>
               {mostActiveClientId ? (
-                <Button variant="outline" size="sm" className="w-full sm:w-fit rounded-xl font-semibold" asChild>
+                <Button variant="outline" size="sm" className="w-full sm:w-fit rounded-xl border-border/70 font-bold hover:border-primary/40 hover:text-primary" asChild>
                   <Link href={`/admin/clients/${mostActiveClientId}`}>Ver perfil</Link>
                 </Button>
               ) : null}
             </div>
             <Separator className="sm:hidden" />
-            <div className="border-t border-border/40 bg-muted/15 sm:border-t-0 sm:border-l">
+            <div className="border-t border-border/50 bg-background/50 sm:border-t-0 sm:border-l">
               <div className="flex flex-col gap-3 p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground">
                   <AlertTriangle className="size-3.5 text-destructive" />
                   Revisar primero
                 </div>
                 {attentionClientName ? (
                   <>
-                    <p className="truncate text-lg font-bold leading-tight text-destructive">
+                    <p className="truncate text-lg font-black leading-tight text-destructive">
                       {attentionClientName}
                     </p>
                     <p className="text-sm text-muted-foreground">{attentionReason || 'Requiere acción'}</p>

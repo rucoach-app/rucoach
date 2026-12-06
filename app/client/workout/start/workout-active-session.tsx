@@ -82,6 +82,12 @@ import {
   type PreviousExerciseLoad,
   type WeightUnit,
 } from "@/lib/weight-units";
+import {
+  computeElapsedSeconds,
+  computeRestRemainingSeconds,
+  resolveRestoredRestState,
+  type PersistedRestTimer,
+} from "@/lib/workout-timer";
 
 // ─── Superset color system (mirrors the builder) ───────────────────────────
 const SUPERSET_COLORS: Record<string, { bg: string; text: string; border: string; ring: string; connector: string }> = {
@@ -152,9 +158,14 @@ interface SetLog {
 }
 
 const LAST_WEIGHT_UNIT_STORAGE_KEY = "rucoach:last-weight-unit";
+const WORKOUT_START_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
 
 function workoutDraftStorageKey(routineDayId: string) {
   return `gym-workout-draft:${routineDayId}`;
+}
+
+function workoutStartStorageKey(routineDayId: string) {
+  return `gym-workout-start:${routineDayId}`;
 }
 
 interface WorkoutDraftV1 {
@@ -164,6 +175,7 @@ interface WorkoutDraftV1 {
   workoutNote: string;
   sets: Record<string, SetLog[]>;
   unitByExercise?: Record<string, WeightUnit>;
+  restTimer?: PersistedRestTimer;
   workoutStartTime: number;
 }
 
@@ -200,6 +212,7 @@ export function WorkoutActiveSession({
     return m;
   }, [exercises]);
   const draftKey = workoutDraftStorageKey(routineDay.id);
+  const startTimeKey = workoutStartStorageKey(routineDay.id);
 
   // ─── Superset metadata ─────────────────────────────────────────────────────
   /** Map: routine_exercise.id → superset group letter ("A", "B", etc.) or null */
@@ -254,6 +267,7 @@ export function WorkoutActiveSession({
   const [workoutStartTime, setWorkoutStartTime] = useState(() => Date.now());
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [timerEpoch, setTimerEpoch] = useState(0);
   const [isFinishing, setIsFinishing] = useState(false);
   const [newlyUnlocked, setNewlyUnlocked] = useState<Achievement[]>([]);
   const [workoutNote, setWorkoutNote] = useState("");
@@ -283,6 +297,7 @@ export function WorkoutActiveSession({
   // Timestamps absolutos para evitar desincronización o desaceleración en segundo plano/pantalla bloqueada
   const restTargetTimestampRef = useRef<number | null>(null);
   const restRemainingPausedRef = useRef<number | null>(null);
+  const restCompletedGuardRef = useRef(false);
 
   const currentExercise = exercises[currentExerciseIndex];
   const currentSets = sets.get(currentExercise?.id?.toString()) || [];
@@ -344,17 +359,66 @@ export function WorkoutActiveSession({
   );
 
   useEffect(() => {
-    setElapsedSec(Math.floor((Date.now() - workoutStartTime) / 1000));
-    const t = window.setInterval(() => {
-      setElapsedSec(Math.floor((Date.now() - workoutStartTime) / 1000));
-    }, 1000);
+    const syncElapsed = () => {
+      setElapsedSec(computeElapsedSeconds(workoutStartTime, Date.now()));
+    };
+    syncElapsed();
+    const t = window.setInterval(syncElapsed, 1000);
     return () => window.clearInterval(t);
-  }, [workoutStartTime]);
+  }, [workoutStartTime, timerEpoch]);
+
+  // Mantener la pantalla activa durante la sesión (Android Chrome + iOS 16.4+ Safari/PWA)
+  useEffect(() => {
+    type WakeLockSentinelLike = { release: () => Promise<void> };
+    const navWithWakeLock = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+    };
+    if (!navWithWakeLock.wakeLock) return;
+
+    let sentinel: WakeLockSentinelLike | null = null;
+    let disposed = false;
+
+    const acquire = async () => {
+      if (disposed || document.visibilityState !== "visible") return;
+      try {
+        sentinel = await navWithWakeLock.wakeLock!.request("screen");
+      } catch {
+        // Ignorar si el navegador bloquea Wake Lock (modo ahorro batería, etc.)
+      }
+    };
+
+    void acquire();
+    const onVis = () => {
+      if (document.visibilityState === "visible") {
+        void acquire();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", onVis);
+      sentinel?.release().catch(() => {});
+    };
+  }, []);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(draftKey);
       if (!raw) {
+        // Si el SO recargó la pestaña antes de marcar la Serie 1, conservar workoutStartTime reciente
+        const savedStartRaw = localStorage.getItem(startTimeKey);
+        const savedStart = savedStartRaw ? Number(savedStartRaw) : Number.NaN;
+        const now = Date.now();
+        if (
+          Number.isFinite(savedStart) &&
+          savedStart <= now &&
+          now - savedStart < WORKOUT_START_TTL_MS
+        ) {
+          setWorkoutStartTime(savedStart);
+          setElapsedSec(computeElapsedSeconds(savedStart, now));
+        } else {
+          localStorage.setItem(startTimeKey, String(now));
+        }
         setDraftCheckpoint("ready");
         return;
       }
@@ -378,11 +442,21 @@ export function WorkoutActiveSession({
       }
       setDraftCheckpoint("ready");
     }
-  }, [draftKey, routineDay.id]);
+  }, [draftKey, startTimeKey, routineDay.id]);
+
+  const buildCurrentRestTimerSnapshot = useCallback((): PersistedRestTimer | undefined => {
+    if (!isResting) return undefined;
+    return {
+      targetTimestamp: isPaused ? null : restTargetTimestampRef.current,
+      totalSeconds: totalRestTime,
+      pausedRemaining: isPaused ? (restRemainingPausedRef.current ?? restTime) : null,
+      minimized: isRestMinimized,
+    };
+  }, [isResting, isPaused, totalRestTime, restTime, isRestMinimized]);
 
   useEffect(() => {
     if (draftCheckpoint !== "ready") return;
-    if (!isDirty) {
+    if (!isDirty && !isResting) {
       try {
         localStorage.removeItem(draftKey);
       } catch {
@@ -397,11 +471,13 @@ export function WorkoutActiveSession({
       workoutNote,
       sets: Object.fromEntries(sets),
       unitByExercise,
+      restTimer: buildCurrentRestTimerSnapshot(),
       workoutStartTime,
     };
     const id = window.setTimeout(() => {
       try {
         localStorage.setItem(draftKey, JSON.stringify(payload));
+        localStorage.setItem(startTimeKey, String(workoutStartTime));
       } catch {
         // quota / private mode
       }
@@ -410,20 +486,24 @@ export function WorkoutActiveSession({
   }, [
     draftCheckpoint,
     draftKey,
+    startTimeKey,
     isDirty,
+    isResting,
     routineDay.id,
     currentExerciseIndex,
     workoutNote,
     sets,
     unitByExercise,
+    buildCurrentRestTimerSnapshot,
     workoutStartTime,
   ]);
 
   useEffect(() => {
     if (draftCheckpoint !== "ready") return;
     const flushDraftNow = () => {
-      if (!isDirty) return;
       try {
+        localStorage.setItem(startTimeKey, String(workoutStartTime));
+        if (!isDirty && !isResting) return;
         const payload: WorkoutDraftV1 = {
           v: 1,
           routineDayId: routineDay.id,
@@ -431,6 +511,7 @@ export function WorkoutActiveSession({
           workoutNote,
           sets: Object.fromEntries(sets),
           unitByExercise,
+          restTimer: buildCurrentRestTimerSnapshot(),
           workoutStartTime,
         };
         localStorage.setItem(draftKey, JSON.stringify(payload));
@@ -443,19 +524,24 @@ export function WorkoutActiveSession({
     };
     window.addEventListener("pagehide", flushDraftNow);
     document.addEventListener("visibilitychange", onVisibilityChange);
+    document.addEventListener("freeze", flushDraftNow);
     return () => {
       window.removeEventListener("pagehide", flushDraftNow);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      document.removeEventListener("freeze", flushDraftNow);
     };
   }, [
     draftCheckpoint,
     draftKey,
+    startTimeKey,
     isDirty,
+    isResting,
     routineDay.id,
     currentExerciseIndex,
     workoutNote,
     sets,
     unitByExercise,
+    buildCurrentRestTimerSnapshot,
     workoutStartTime,
   ]);
 
@@ -527,65 +613,53 @@ export function WorkoutActiveSession({
     });
   }, [currentExerciseIndex]);
 
-  // Actualización del temporizador de descanso basada en reloj de pared (wall-clock)
-  useEffect(() => {
+  const syncActiveRestNow = useCallback(() => {
     if (!isResting || isPaused) return;
+    const target = restTargetTimestampRef.current;
+    if (!target) return;
+    const remaining = computeRestRemainingSeconds(target, Date.now());
+    setRestTime(remaining);
 
-    const checkRest = () => {
-      const target = restTargetTimestampRef.current;
-      if (!target) return;
-      const diffMs = target - Date.now();
-      const remaining = Math.max(0, Math.ceil(diffMs / 1000));
-      setRestTime(remaining);
-
-      if (diffMs <= 0) {
-        restTargetTimestampRef.current = null;
-        restRemainingPausedRef.current = null;
-        setIsResting(false);
-        setIsRestMinimized(false);
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        toast.success("Descanso terminado. ¡Siguiente serie!");
-      }
-    };
-
-    checkRest();
-    const interval = window.setInterval(checkRest, 250);
-    return () => window.clearInterval(interval);
+    if (remaining <= 0 && !restCompletedGuardRef.current) {
+      restCompletedGuardRef.current = true;
+      restTargetTimestampRef.current = null;
+      restRemainingPausedRef.current = null;
+      setIsResting(false);
+      setIsRestMinimized(false);
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      toast.success("Descanso terminado. ¡Siguiente serie!");
+    }
   }, [isResting, isPaused]);
 
-  // Listener para sincronización instantánea al desbloquear móvil, encender pantalla o cambiar de pestaña
+  // Actualización del temporizador de descanso basada en reloj de pared (re-armado tras desbloqueo)
   useEffect(() => {
-    const handleSync = () => {
-      // 1. Resincronizar tiempo de sesión transcurrido
-      setElapsedSec(Math.floor((Date.now() - workoutStartTime) / 1000));
+    if (!isResting || isPaused) return;
+    syncActiveRestNow();
+    const interval = window.setInterval(syncActiveRestNow, 250);
+    return () => window.clearInterval(interval);
+  }, [isResting, isPaused, timerEpoch, syncActiveRestNow]);
 
-      // 2. Resincronizar descanso si está activo y no pausado
-      if (isResting && !isPaused && restTargetTimestampRef.current) {
-        const diffMs = restTargetTimestampRef.current - Date.now();
-        const remaining = Math.max(0, Math.ceil(diffMs / 1000));
-        setRestTime(remaining);
-
-        if (diffMs <= 0) {
-          restTargetTimestampRef.current = null;
-          restRemainingPausedRef.current = null;
-          setIsResting(false);
-          setIsRestMinimized(false);
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-          toast.success("Descanso terminado. ¡Siguiente serie!");
-        }
-      }
+  // Listener para sincronización instantánea y re-armado de intervalos al desbloquear iOS / Android
+  useEffect(() => {
+    const handleResume = () => {
+      if (document.visibilityState === "hidden") return;
+      setElapsedSec(computeElapsedSeconds(workoutStartTime, Date.now()));
+      syncActiveRestNow();
+      setTimerEpoch((prev) => prev + 1);
     };
 
-    document.addEventListener("visibilitychange", handleSync);
-    window.addEventListener("focus", handleSync);
-    window.addEventListener("pageshow", handleSync);
+    document.addEventListener("visibilitychange", handleResume);
+    document.addEventListener("resume", handleResume);
+    window.addEventListener("focus", handleResume);
+    window.addEventListener("pageshow", handleResume);
 
     return () => {
-      document.removeEventListener("visibilitychange", handleSync);
-      window.removeEventListener("focus", handleSync);
-      window.removeEventListener("pageshow", handleSync);
+      document.removeEventListener("visibilitychange", handleResume);
+      document.removeEventListener("resume", handleResume);
+      window.removeEventListener("focus", handleResume);
+      window.removeEventListener("pageshow", handleResume);
     };
-  }, [workoutStartTime, isResting, isPaused]);
+  }, [workoutStartTime, syncActiveRestNow]);
 
   const checkForPR = (
     exerciseId: string,
@@ -922,6 +996,7 @@ export function WorkoutActiveSession({
       }
       if (shouldRest) {
         const target = Date.now() + restSec * 1000;
+        restCompletedGuardRef.current = false;
         restTargetTimestampRef.current = target;
         restRemainingPausedRef.current = null;
         setRestTime(restSec);
@@ -1000,6 +1075,7 @@ export function WorkoutActiveSession({
   const startManualRest = (seconds: number) => {
     const sec = Math.max(15, seconds || 90);
     const target = Date.now() + sec * 1000;
+    restCompletedGuardRef.current = false;
     restTargetTimestampRef.current = target;
     restRemainingPausedRef.current = null;
     setTotalRestTime(sec);
@@ -1207,6 +1283,7 @@ export function WorkoutActiveSession({
 
       try {
         localStorage.removeItem(draftKey);
+        localStorage.removeItem(startTimeKey);
       } catch {
         /* noop */
       }
@@ -1303,6 +1380,20 @@ export function WorkoutActiveSession({
       }));
     }
     setSets(new Map(sanitizedEntries));
+
+    const restoredRest = resolveRestoredRestState(restoreDraft.restTimer, Date.now());
+    restCompletedGuardRef.current = false;
+    restTargetTimestampRef.current = restoredRest.targetTimestamp;
+    restRemainingPausedRef.current = restoredRest.pausedRemaining;
+    setIsResting(restoredRest.isResting);
+    setIsPaused(restoredRest.isPaused);
+    setIsRestMinimized(restoredRest.isRestMinimized);
+    setRestTime(restoredRest.restTime);
+    setTotalRestTime(restoredRest.totalRestTime);
+    if (restoredRest.expiredWhileAway) {
+      toast.info("Tu descanso terminó mientras la app estaba en segundo plano.");
+    }
+
     setRestoreDraft(null);
     setRestoreOpen(false);
     setDraftCheckpoint("ready");
@@ -1310,20 +1401,29 @@ export function WorkoutActiveSession({
 
   const discardWorkoutDraft = useCallback(() => {
     restoreDismissRef.current = "discard";
+    const freshStart = Date.now();
     try {
       localStorage.removeItem(draftKey);
+      localStorage.setItem(startTimeKey, String(freshStart));
     } catch {
       /* noop */
     }
+    setWorkoutStartTime(freshStart);
+    setElapsedSec(0);
     setRestoreDraft(null);
     setRestoreOpen(false);
     setDraftCheckpoint("ready");
-  }, [draftKey]);
+  }, [draftKey, startTimeKey]);
 
   const confirmLeaveWorkout = useCallback(() => {
     setLeaveOpen(false);
+    try {
+      localStorage.removeItem(startTimeKey);
+    } catch {
+      /* noop */
+    }
     router.push("/client/dashboard");
-  }, [router]);
+  }, [router, startTimeKey]);
 
   const completedSetsCount = currentSets.filter((s) => s.completed).length;
   const allSetsCompleted =

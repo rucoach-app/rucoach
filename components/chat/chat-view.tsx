@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
 import {
   Popover,
@@ -39,16 +38,17 @@ import { toast } from 'sonner'
 import {
   MessageCircle,
   ChevronLeft,
+  ChevronDown,
   Send,
   Smile,
   Check,
   CheckCheck,
   Search,
   UsersRound,
-  CalendarDays,
   Trophy,
   Dumbbell,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react'
 
 /* ------------------------------------------------------------------ */
@@ -87,9 +87,15 @@ interface Message {
 export interface ChatViewProps {
   currentUserId: string
   role: string
-  otherUser: { id: string; name: string; avatarUrl?: string | null } | null
+  otherUser: {
+    id: string
+    name: string
+    avatarUrl?: string | null
+    clientRecordId?: string
+  } | null
   conversations: {
     id: string
+    clientRecordId?: string
     name: string
     avatarUrl?: string | null
     lastMessage?: string
@@ -137,18 +143,38 @@ function formatDaySeparator(iso: string) {
 
 type MessageRow =
   | { kind: 'sep'; key: string; label: string }
-  | { kind: 'msg'; m: Message }
+  | {
+      kind: 'msg'
+      m: Message
+      groupedWithPrev: boolean
+      groupedWithNext: boolean
+    }
 
 function buildMessageRows(messages: Message[]): MessageRow[] {
   const rows: MessageRow[] = []
   let lastKey = ''
-  for (const m of messages) {
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i]
     const k = dayKey(m.created_at)
-    if (k !== lastKey) {
+    const isNewDay = k !== lastKey
+    if (isNewDay) {
       lastKey = k
-      rows.push({ kind: 'sep', key: `sep-${k}`, label: formatDaySeparator(m.created_at) })
+      rows.push({
+        kind: 'sep',
+        key: `sep-${k}`,
+        label: formatDaySeparator(m.created_at),
+      })
     }
-    rows.push({ kind: 'msg', m })
+    const prev = i > 0 ? messages[i - 1] : null
+    const next = i < messages.length - 1 ? messages[i + 1] : null
+    const groupedWithPrev =
+      !isNewDay && Boolean(prev && prev.from_user_id === m.from_user_id)
+    const groupedWithNext = Boolean(
+      next &&
+        next.from_user_id === m.from_user_id &&
+        dayKey(next.created_at) === k,
+    )
+    rows.push({ kind: 'msg', m, groupedWithPrev, groupedWithNext })
   }
   return rows
 }
@@ -205,39 +231,83 @@ const ConversationRow = memo(function ConversationRow({
   selected: boolean
   onSelect: () => void
 }) {
+  const hasUnread = c.unread > 0
   return (
-    <li>
+    <li className="px-2 py-0.5">
       <button
         type="button"
         onClick={onSelect}
         className={cn(
-          'flex w-full min-h-14 items-center gap-3 px-4 py-3 text-left transition-colors',
-          'hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          selected && 'bg-primary/10 border-l-[3px] border-l-primary',
-          !selected && 'border-l-[3px] border-l-transparent',
+          'flex w-full min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-all',
+          'hover:bg-card/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          selected
+            ? 'bg-primary/12 ring-1 ring-primary/30 shadow-xs'
+            : 'bg-transparent',
         )}
       >
-        <Avatar className="size-11 shrink-0">
-          <AvatarImage src={c.avatarUrl ?? undefined} alt="" />
-          <AvatarFallback className="bg-muted text-sm font-medium">
-            {c.name.slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <div className="relative shrink-0">
+          <Avatar
+            className={cn(
+              'size-11 shrink-0 transition-all',
+              hasUnread
+                ? 'ring-2 ring-primary'
+                : selected
+                  ? 'ring-2 ring-primary/40'
+                  : 'ring-1 ring-border/70',
+            )}
+          >
+            <AvatarImage
+              src={c.avatarUrl ?? undefined}
+              alt=""
+              className="object-cover"
+            />
+            <AvatarFallback className="bg-muted text-xs font-black text-foreground">
+              {c.name.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          {hasUnread && (
+            <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-background bg-primary" />
+          )}
+        </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="truncate font-medium">{c.name}</span>
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={cn(
+                'truncate text-sm tracking-tight',
+                hasUnread ? 'font-black text-foreground' : 'font-semibold text-foreground/90',
+              )}
+            >
+              {c.name}
+            </span>
             {c.lastAt ? (
-              <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+              <span
+                className={cn(
+                  'shrink-0 text-[10px] font-semibold tabular-nums',
+                  hasUnread ? 'text-primary' : 'text-muted-foreground',
+                )}
+              >
                 {formatTime(c.lastAt)}
               </span>
             ) : null}
           </div>
-          <p className="truncate text-xs text-muted-foreground">
-            {c.lastMessage ? stripMarkdownBold(c.lastMessage) : 'Sin mensajes todavía'}
+          <p
+            className={cn(
+              'mt-0.5 truncate text-xs',
+              hasUnread
+                ? 'font-medium text-foreground/85'
+                : 'text-muted-foreground',
+            )}
+          >
+            {c.lastMessage
+              ? stripMarkdownBold(c.lastMessage)
+              : 'Sin mensajes todavía'}
           </p>
         </div>
-        {c.unread > 0 ? (
-          <Badge className="shrink-0 tabular-nums" variant="default">
+        {hasUnread ? (
+          <Badge
+            className="h-5 min-w-5 shrink-0 justify-center rounded-full px-1.5 text-[10px] font-black tabular-nums"
+            variant="default"
+          >
             {c.unread > 99 ? '99+' : c.unread}
           </Badge>
         ) : null}
@@ -253,18 +323,46 @@ const ConversationRow = memo(function ConversationRow({
 const MessageBubble = memo(function MessageBubble({
   message: m,
   isMe,
+  groupedWithPrev,
+  groupedWithNext,
 }: {
   message: Message
   isMe: boolean
+  groupedWithPrev: boolean
+  groupedWithNext: boolean
 }) {
   return (
-    <div className={cn('flex', isMe ? 'justify-end' : 'justify-start')}>
+    <div
+      className={cn(
+        'flex',
+        isMe ? 'justify-end' : 'justify-start',
+        groupedWithPrev ? 'mt-0.5' : 'mt-2.5',
+      )}
+    >
       <div
         className={cn(
-          'max-w-[min(85vw,28rem)] rounded-2xl px-3.5 py-2.5 shadow-sm sm:max-w-[75%]',
+          'max-w-[min(85vw,28rem)] px-3.5 py-2.5 sm:max-w-[75%] transition-all',
           isMe
-            ? 'rounded-br-md bg-primary text-primary-foreground'
-            : 'rounded-bl-md border border-border/80 bg-card text-card-foreground',
+            ? cn(
+                'bg-primary text-primary-foreground shadow-sm shadow-primary/15',
+                groupedWithPrev && groupedWithNext
+                  ? 'rounded-2xl rounded-r-md'
+                  : groupedWithPrev
+                    ? 'rounded-2xl rounded-tr-md rounded-br-sm'
+                    : groupedWithNext
+                      ? 'rounded-2xl rounded-br-md'
+                      : 'rounded-2xl rounded-br-sm',
+              )
+            : cn(
+                'border border-border/75 bg-card text-card-foreground shadow-xs',
+                groupedWithPrev && groupedWithNext
+                  ? 'rounded-2xl rounded-l-md'
+                  : groupedWithPrev
+                    ? 'rounded-2xl rounded-tl-md rounded-bl-sm'
+                    : groupedWithNext
+                      ? 'rounded-2xl rounded-bl-md'
+                      : 'rounded-2xl rounded-bl-sm',
+              ),
         )}
       >
         <p className="wrap-break-word whitespace-pre-wrap text-[15px] leading-relaxed sm:text-sm">
@@ -273,17 +371,17 @@ const MessageBubble = memo(function MessageBubble({
         <div
           className={cn(
             'mt-1 flex items-center justify-end gap-1',
-            isMe ? 'text-primary-foreground/80' : 'text-muted-foreground',
+            isMe ? 'text-primary-foreground/75' : 'text-muted-foreground',
           )}
         >
-          <time className="text-[10px] tabular-nums" dateTime={m.created_at}>
+          <time className="text-[10px] font-medium tabular-nums" dateTime={m.created_at}>
             {formatTime(m.created_at)}
           </time>
           {isMe ? (
             m.is_read ? (
               <CheckCheck className="size-3.5 shrink-0 opacity-90" aria-label="Leído" />
             ) : (
-              <Check className="size-3.5 shrink-0 opacity-90" aria-label="Enviado" />
+              <Check className="size-3.5 shrink-0 opacity-80" aria-label="Enviado" />
             )
           ) : null}
         </div>
@@ -338,9 +436,15 @@ function ThreadPane({
   setEmojiOpen,
   isKeyboardOpen,
   onInputFocusChange,
+  onScrollToEnd,
   onBack,
 }: {
-  peer: { id: string; name: string; avatarUrl?: string | null }
+  peer: {
+    id: string
+    name: string
+    avatarUrl?: string | null
+    clientRecordId?: string
+  }
   currentUserId: string
   role: string
   isAdmin: boolean
@@ -358,32 +462,44 @@ function ThreadPane({
   setEmojiOpen: (v: boolean) => void
   isKeyboardOpen: boolean
   onInputFocusChange: (focused: boolean) => void
+  onScrollToEnd: () => void
   onBack?: () => void
 }) {
   const quickReplies =
     role === 'client' ? CLIENT_QUICK_REPLIES : ADMIN_QUICK_REPLIES
+  const [showScrollDown, setShowScrollDown] = useState(false)
+
+  const handleMessagesScroll = useCallback(() => {
+    const el = messagesContainerRef.current
+    if (!el) return
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
+    setShowScrollDown(distanceFromBottom > 140)
+  }, [messagesContainerRef])
 
   return (
     <div className="flex w-full min-h-0 flex-1 flex-col relative overflow-hidden">
-      {/* ─── Thread header ─── */}
-      <header className="shrink-0 flex items-center gap-3 border-b border-border/50 bg-background safe-area-x transition-all">
+      {/* ─── Thread header (2026 Obsidian + Gold) ─── */}
+      <header className="relative shrink-0 flex items-center gap-3 overflow-hidden border-b border-border/60 bg-card/85 backdrop-blur-md safe-area-x transition-all">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 right-0 hidden size-44 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)] sm:block"
+        />
         <div
           className={cn(
-            'flex items-center gap-3 sm:gap-4 px-4 sm:px-6 md:px-8 w-full',
+            'relative z-10 flex items-center gap-3 sm:gap-4 px-4 sm:px-6 md:px-8 w-full',
             isKeyboardOpen
-              ? 'min-h-[50px] sm:min-h-[96px] py-1.5 sm:py-0'
-              : 'min-h-[54px] sm:min-h-[96px] py-2 sm:py-0',
+              ? 'min-h-[50px] sm:min-h-[82px] py-1.5 sm:py-0'
+              : 'min-h-[58px] sm:min-h-[82px] py-2 sm:py-0',
           )}
         >
-          {/* Leading icon: back chevron only (admin mobile). El cliente ya navega con la barra inferior,
-              así que no se repite el logo junto a la foto del coach. */}
+          {/* Leading icon: back chevron only (admin mobile) */}
           {isAdmin && onBack ? (
             <div className="shrink-0 flex items-center h-full md:hidden">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="-ml-3 size-10 sm:size-11 rounded-full hover:bg-primary/10 hover:text-primary transition-all duration-300"
+                className="-ml-2.5 size-10 sm:size-11 rounded-full hover:bg-primary/10 hover:text-primary transition-all duration-300"
                 onClick={onBack}
                 aria-label="Volver a la lista de conversaciones"
               >
@@ -393,13 +509,13 @@ function ThreadPane({
           ) : null}
 
           {/* Peer info */}
-          <Avatar className="size-11 shrink-0 ring-2 ring-primary/20 sm:size-12">
+          <Avatar className="size-10 shrink-0 ring-2 ring-primary/35 shadow-sm sm:size-11">
             <AvatarImage
               src={peer.avatarUrl ?? undefined}
               alt={peer.name}
               className="object-cover"
             />
-            <AvatarFallback className="bg-primary/15 text-sm font-black text-primary">
+            <AvatarFallback className="bg-primary/15 text-xs font-black text-primary sm:text-sm">
               {peer.name
                 .split(' ')
                 .filter(Boolean)
@@ -410,20 +526,39 @@ function ThreadPane({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1 flex flex-col justify-center">
-            <h1 className="truncate text-base font-black tracking-tight sm:text-lg lg:text-xl">
+            <h1 className="truncate text-base font-black tracking-tight text-foreground sm:text-lg">
               {peer.name}
             </h1>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/80 leading-none mt-1">
-              {role === 'client' ? 'Tu coach' : 'Asesorado'}
+            <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground leading-none">
+              <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+              <span className="truncate">
+                {role === 'client' ? 'Tu Coach · RU Coach' : 'Asesorado'}
+              </span>
             </p>
           </div>
+
+          {isAdmin && peer.clientRecordId ? (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 shrink-0 gap-1.5 rounded-xl border-border/70 bg-background/70 px-2.5 text-xs font-bold hover:border-primary/40 hover:text-primary sm:h-9 sm:px-3"
+            >
+              <Link href={`/admin/clients/${peer.clientRecordId}`}>
+                <span className="hidden xs:inline">Ver ficha</span>
+                <span className="xs:hidden">Ficha</span>
+                <ExternalLink className="size-3.5" aria-hidden />
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </header>
 
       {/* ─── Messages area ─── */}
       <div
         ref={messagesContainerRef}
-        className="flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain bg-linear-to-b from-muted/15 to-background px-3 py-3 sm:px-4 sm:py-4"
+        onScroll={handleMessagesScroll}
+        className="relative flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain bg-linear-to-b from-muted/15 via-background to-background px-3 py-3 sm:px-5 sm:py-4"
         role="log"
         aria-live="polite"
         aria-relevant="additions"
@@ -447,38 +582,51 @@ function ThreadPane({
             <EmptyInlineHint role={role} />
           </Empty>
         ) : (
-          <div className="mx-auto mt-auto flex w-full max-w-2xl flex-col gap-3">
+          <div className="mx-auto mt-auto flex w-full max-w-2xl flex-col">
             {messageRows.map((row) =>
               row.kind === 'sep' ? (
-                <div key={row.key} className="flex items-center gap-3 py-2">
-                  <Separator className="flex-1" />
-                  <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    <CalendarDays className="size-3.5" aria-hidden />
+                <div
+                  key={row.key}
+                  className="my-3 flex items-center justify-center"
+                >
+                  <span className="rounded-full border border-border/70 bg-card/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground shadow-2xs">
                     {row.label}
                   </span>
-                  <Separator className="flex-1" />
                 </div>
               ) : (
                 <MessageBubble
                   key={row.m.id}
                   message={row.m}
                   isMe={row.m.from_user_id === currentUserId}
+                  groupedWithPrev={row.groupedWithPrev}
+                  groupedWithNext={row.groupedWithNext}
                 />
               ),
             )}
-            <div ref={messagesEndRef} />
+            <div ref={messagesEndRef} className="h-1 shrink-0" />
           </div>
+        )}
+
+        {showScrollDown && (
+          <button
+            type="button"
+            onClick={onScrollToEnd}
+            aria-label="Ir al último mensaje"
+            className="sticky bottom-2 ml-auto mr-1 z-20 flex size-9 items-center justify-center rounded-full border border-border/80 bg-card/95 text-foreground shadow-md backdrop-blur-md transition-all hover:border-primary/50 hover:text-primary active:scale-95"
+          >
+            <ChevronDown className="size-4.5" />
+          </button>
         )}
       </div>
 
-      {/* ─── Composer footer ─── */}
-      <footer className="shrink-0 border-t border-border bg-background md:safe-area-pb">
+      {/* ─── Composer footer (Unified Native Capsule) ─── */}
+      <footer className="shrink-0 border-t border-border/60 bg-background/95 backdrop-blur-md md:safe-area-pb">
         <div className="container">
-          <div className="mx-auto flex max-w-2xl flex-col gap-2 sm:gap-3 py-2 sm:py-3">
+          <div className="mx-auto flex max-w-2xl flex-col gap-2 py-2 sm:gap-2.5 sm:py-3">
             {/* Quick replies */}
             <div
               className={cn(
-                'no-scrollbar flex gap-2 overflow-x-auto md:flex-wrap pb-0.5',
+                'no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap',
                 isKeyboardOpen && 'hidden md:flex',
               )}
               aria-label="Respuestas rápidas"
@@ -489,81 +637,83 @@ function ThreadPane({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 sm:h-9 shrink-0 rounded-full px-3 text-xs font-normal"
+                  className="h-8 shrink-0 rounded-full border-border/70 bg-card/80 px-3 text-[11px] font-semibold text-foreground/90 hover:border-primary/40 hover:bg-primary/8 hover:text-primary transition-colors"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     setInput(qr.text)
                     textareaRef.current?.focus()
                   }}
                 >
-                  <qr.icon data-icon="inline-start" />
+                  <qr.icon className="size-3.5 text-primary" data-icon="inline-start" />
                   {qr.text}
                 </Button>
               ))}
             </div>
 
-            {/* Text area + send */}
-            <div className="flex items-end gap-2 pb-0.5">
-              <div className="relative flex-1 min-w-0">
-                <Textarea
-                  ref={textareaRef}
-                  value={input}
-                  onFocus={() => onInputFocusChange(true)}
-                  onBlur={() => onInputFocusChange(false)}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      void handleSend()
-                    }
-                  }}
-                  placeholder="Escribe un mensaje…"
-                  rows={1}
-                  className="max-h-[110px] min-h-11 w-full resize-none overflow-y-auto rounded-2xl pr-12 text-base scrollbar-hide sm:text-sm"
-                  aria-label="Mensaje"
-                />
-                <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="absolute bottom-1.5 right-1.5 size-9 rounded-xl"
-                      aria-label="Insertar emoji"
-                    >
-                      <Smile />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-2" align="end" side="top">
-                    <div className="grid max-w-[240px] grid-cols-5 gap-1">
-                      {EMOJI_PICKER.map((emo) => (
-                        <button
-                          key={emo}
-                          type="button"
-                          className="rounded-md p-2 text-lg leading-none transition-colors hover:bg-muted"
-                          onClick={() => {
-                            setInput((prev: string) => prev + emo)
-                            setEmojiOpen(false)
-                            textareaRef.current?.focus()
-                          }}
-                        >
-                          {emo}
-                        </button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
+            {/* Unified Capsule: Textarea + Emoji + Send */}
+            <div className="flex items-end gap-1.5 rounded-3xl border border-border/80 bg-card/95 p-1.5 pl-3 shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15">
+              <Textarea
+                ref={textareaRef}
+                value={input}
+                onFocus={() => onInputFocusChange(true)}
+                onBlur={() => onInputFocusChange(false)}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    void handleSend()
+                  }
+                }}
+                placeholder="Escribe un mensaje…"
+                rows={1}
+                className="max-h-[110px] min-h-9 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-2 text-base shadow-none focus-visible:ring-0 scrollbar-hide sm:text-sm"
+                aria-label="Mensaje"
+              />
+              <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 shrink-0 rounded-full text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    aria-label="Insertar emoji"
+                  >
+                    <Smile className="size-4.5" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto rounded-2xl p-2" align="end" side="top">
+                  <div className="grid max-w-[240px] grid-cols-4 gap-1">
+                    {EMOJI_PICKER.map((emo) => (
+                      <button
+                        key={emo}
+                        type="button"
+                        className="rounded-xl p-2 text-lg leading-none transition-colors hover:bg-muted"
+                        onClick={() => {
+                          setInput((prev: string) => prev + emo)
+                          setEmojiOpen(false)
+                          textareaRef.current?.focus()
+                        }}
+                      >
+                        {emo}
+                      </button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Button
                 type="button"
                 size="icon"
-                className="mb-0.5 size-11 shrink-0 rounded-2xl shadow-sm active:scale-95 transition-all"
+                className="size-9 shrink-0 rounded-full shadow-sm shadow-primary/20 active:scale-95 transition-all"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void handleSend()}
                 disabled={!input.trim() || sending}
                 aria-label="Enviar"
               >
-                {sending ? <Spinner className="size-5" /> : <Send />}
+                {sending ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <Send className="size-4" />
+                )}
               </Button>
             </div>
           </div>
@@ -615,6 +765,7 @@ export function ChatView({
   const [messages, setMessages] = useState<Message[]>([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [inboxQuery, setInboxQuery] = useState('')
+  const [inboxFilter, setInboxFilter] = useState<'all' | 'unread'>('all')
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [emojiOpen, setEmojiOpen] = useState(false)
@@ -647,15 +798,26 @@ export function ChatView({
     }
   }, [role, otherUser?.id])
 
+  const totalUnreadCount = useMemo(
+    () => conversationsState.reduce((sum, c) => sum + (c.unread || 0), 0),
+    [conversationsState],
+  )
+
   const filteredConversations = useMemo(() => {
     const q = inboxQuery.trim().toLowerCase()
-    if (!q) return conversationsState
-    return conversationsState.filter(
-      (c) =>
+    return conversationsState.filter((c) => {
+      if (inboxFilter === 'unread' && !(c.unread > 0)) return false
+      if (!q) return true
+      return (
         c.name.toLowerCase().includes(q) ||
-        (c.lastMessage ?? '').toLowerCase().includes(q),
-    )
-  }, [conversationsState, inboxQuery])
+        (c.lastMessage ?? '').toLowerCase().includes(q)
+      )
+    })
+  }, [conversationsState, inboxQuery, inboxFilter])
+
+  const selectedConv = selectedUserId
+    ? conversationsState.find((c) => c.id === selectedUserId)
+    : undefined
 
   const peer =
     role === 'client'
@@ -663,11 +825,9 @@ export function ChatView({
       : selectedUserId
         ? {
             id: selectedUserId,
-            name:
-              conversationsState.find((c) => c.id === selectedUserId)?.name ??
-              'Cliente',
-            avatarUrl: conversationsState.find((c) => c.id === selectedUserId)
-              ?.avatarUrl,
+            clientRecordId: selectedConv?.clientRecordId,
+            name: selectedConv?.name ?? 'Cliente',
+            avatarUrl: selectedConv?.avatarUrl,
           }
         : null
 
@@ -1112,6 +1272,7 @@ export function ChatView({
           setEmojiOpen={setEmojiOpen}
           isKeyboardOpen={isKeyboardOpen}
           onInputFocusChange={setIsInputFocused}
+          onScrollToEnd={() => scrollToEnd(true)}
         />
       </div>
     )
@@ -1132,21 +1293,30 @@ export function ChatView({
         )}
         aria-label="Lista de conversaciones"
       >
-        {/* Inbox header — matches AdminPageHeader structure */}
-        <header className="shrink-0 border-b border-border/50 bg-background safe-area-x flex items-center">
-          <div className="flex min-h-[54px] sm:min-h-[96px] items-center gap-3 sm:gap-4 px-4 py-2 sm:px-6 sm:py-0 w-full">
-            <PageHeaderLeadingIcon />
-            <div className="min-w-0 flex flex-col justify-center">
-              <h1 className="text-xl font-black tracking-tight text-pretty sm:text-2xl text-foreground leading-[1.1]">
-                Mensajes
-              </h1>
-              <p className="mt-1 line-clamp-1 text-xs text-muted-foreground/90 font-medium">
-                Tus conversaciones con clientes
-              </p>
+        {/* Inbox header — 2026 Obsidian + Gold */}
+        <header className="shrink-0 border-b border-border/60 bg-card/85 backdrop-blur-md safe-area-x flex items-center">
+          <div className="flex min-h-[58px] sm:min-h-[82px] items-center justify-between gap-3 px-4 py-2 sm:px-5 sm:py-0 w-full">
+            <div className="flex min-w-0 items-center gap-3">
+              <PageHeaderLeadingIcon />
+              <div className="min-w-0 flex flex-col justify-center">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-black tracking-tight text-pretty sm:text-2xl text-foreground leading-[1.1]">
+                    Mensajes
+                  </h1>
+                  {totalUnreadCount > 0 && (
+                    <Badge className="h-5 rounded-full px-2 text-[10px] font-black tabular-nums">
+                      {totalUnreadCount > 99 ? '99+' : totalUnreadCount}
+                    </Badge>
+                  )}
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground font-medium">
+                  Tus conversaciones con clientes
+                </p>
+              </div>
             </div>
           </div>
         </header>
-        <div className="p-3 border-b border-border/50 bg-background/40 shrink-0">
+        <div className="flex flex-col gap-2.5 p-3 border-b border-border/50 bg-background/60 shrink-0">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -1156,15 +1326,43 @@ export function ChatView({
               value={inboxQuery}
               onChange={(e) => setInboxQuery(e.target.value)}
               placeholder="Buscar asesorado…"
-              className="h-10 pl-9"
+              className="h-10 rounded-xl pl-9 bg-card/80"
               aria-label="Buscar conversación"
             />
           </div>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/60 bg-muted/50 p-1">
+            <button
+              type="button"
+              onClick={() => setInboxFilter('all')}
+              className={cn(
+                'h-8 rounded-lg text-xs font-bold transition-all',
+                inboxFilter === 'all'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Todos ({conversationsState.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setInboxFilter('unread')}
+              className={cn(
+                'h-8 rounded-lg text-xs font-bold transition-all tabular-nums',
+                inboxFilter === 'unread'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              Sin leer ({conversationsState.filter((c) => c.unread > 0).length})
+            </button>
+          </div>
         </div>
-        <ul className="flex-1 overflow-y-auto overscroll-contain" role="list">
+        <ul className="flex-1 overflow-y-auto overscroll-contain py-1.5" role="list">
           {filteredConversations.length === 0 ? (
             <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No coincide con tu búsqueda.
+              {inboxFilter === 'unread' && !inboxQuery.trim()
+                ? 'No tienes mensajes sin leer.'
+                : 'No coincide con tu búsqueda.'}
             </li>
           ) : (
             filteredConversations.map((c) => (
@@ -1207,6 +1405,7 @@ export function ChatView({
             setEmojiOpen={setEmojiOpen}
             isKeyboardOpen={isKeyboardOpen}
             onInputFocusChange={setIsInputFocused}
+            onScrollToEnd={() => scrollToEnd(true)}
             onBack={() => setAdminMobilePane('inbox')}
           />
         ) : (

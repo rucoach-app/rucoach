@@ -21,6 +21,7 @@ type MessageRow = {
 
 type AdminConversationItem = {
   id: string;
+  clientRecordId?: string;
   name: string;
   avatarUrl?: string | null;
   lastMessage?: string;
@@ -118,6 +119,7 @@ export default async function AdminMessagesPage({
         const last = lastByPeer.get(c.user_id);
         return {
           id: c.user_id,
+          clientRecordId: c.id,
           name: c.full_name || p?.full_name || "Cliente",
           avatarUrl: p?.avatar_url || c.avatar_url,
           lastMessage: last?.content,

@@ -196,177 +196,204 @@ export function ClientRoutinesContent({
             return (
               <Card
                 key={routine.id}
-                className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl bg-card/60 backdrop-blur-sm transition-all hover:bg-card"
+                className="relative overflow-hidden border-border/80 shadow-md rounded-3xl bg-card"
               >
-                <CardHeader className="pb-6 pt-8 px-6 sm:px-8 border-b bg-muted/5">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent)_0%,transparent_70%)]"
+                />
+                <CardHeader className="relative z-10 pb-5 pt-6 px-5 sm:px-7 border-b border-border/50">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex flex-col gap-1.5 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Dumbbell className="size-4 text-primary" aria-hidden />
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                          Plan de Entrenamiento
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/12 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.16em] text-primary">
+                          <Dumbbell className="size-3" aria-hidden />
+                          Plan Activo
                         </span>
+                        {nw?.isComplete && (
+                          <Badge className="font-black text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-success/15 text-success border border-success/35 rounded-full">
+                            <CheckCircle2 className="size-3 mr-1" />
+                            Completado
+                          </Badge>
+                        )}
                       </div>
-                      <CardTitle className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                      <CardTitle className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
                         {routine.routines.name}
                       </CardTitle>
                       {routine.routines.description && (
-                        <p className="text-sm font-medium text-muted-foreground leading-relaxed max-w-2xl">
+                        <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-relaxed max-w-2xl">
                           {routine.routines.description}
                         </p>
                       )}
                     </div>
-                    {nw?.isComplete && (
-                      <Badge className="w-fit self-start sm:self-center font-black text-[10px] uppercase tracking-widest px-3 py-1.5 bg-green-500/10 text-green-700 dark:text-green-400 border-none shadow-none rounded-lg">
-                        <CheckCircle2 className="size-3 mr-1.5" />
-                        Completado
-                      </Badge>
-                    )}
                   </div>
                 </CardHeader>
 
-                <CardContent className="flex flex-col gap-8 p-6 sm:p-8">
-                  {/* Progress Section */}
-                  <div className="flex flex-col gap-4 bg-muted/10 rounded-2xl p-5 border border-border/40">
-                    {isContinuous ? (
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                            Plan Continuo Activo
-                          </span>
-                          <span className="text-lg font-black tracking-tight text-foreground">
-                            Semana actual:{" "}
+                <CardContent className="relative z-10 flex flex-col gap-6 p-5 sm:p-7">
+                  {/* Progress & Bento Stats */}
+                  <div className="grid gap-3 sm:grid-cols-12">
+                    <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border/60 bg-background/70 p-4 sm:col-span-7">
+                      {isContinuous ? (
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">
+                              Plan Continuo
+                            </span>
+                            <Badge
+                              variant="outline"
+                              className="border-primary/30 bg-primary/10 text-primary font-bold text-[10px] px-2.5 py-0.5 rounded-full"
+                            >
+                              Activo
+                            </Badge>
+                          </div>
+                          <span className="text-xl font-black tracking-tight text-foreground">
+                            Semana{" "}
                             <span className="tabular-nums text-primary">
                               {routine.current_week}
                             </span>
                           </span>
                           <p className="text-xs text-muted-foreground">
-                            Vigencia vinculada directamente al pago de tu membresía.
+                            Vigencia vinculada a tu membresía activa.
                           </p>
                         </div>
-                        <Badge
-                          variant="outline"
-                          className="border-primary/30 bg-primary/10 text-primary font-bold text-xs px-3 py-1 rounded-full w-fit shrink-0"
-                        >
-                          Vigencia continua
-                        </Badge>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex flex-col">
-                            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/80">
-                              Progreso Actual
-                            </span>
-                            <span className="text-xl font-black tracking-tighter tabular-nums">
-                              Semana {routine.current_week}{" "}
-                              <span className="text-muted-foreground/40 font-bold mx-1">
-                                /
-                              </span>{" "}
-                              {routine.routines.duration_weeks}
-                            </span>
-                          </div>
-                          <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 border-4 border-primary/5 ring-4 ring-primary/5">
-                            <span className="text-sm font-black text-primary tabular-nums">
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex flex-col">
+                              <span className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                                Progreso del ciclo
+                              </span>
+                              <span className="mt-0.5 text-lg font-black tracking-tight tabular-nums">
+                                Semana {routine.current_week}{" "}
+                                <span className="text-muted-foreground/50 font-bold">
+                                  / {routine.routines.duration_weeks}
+                                </span>
+                              </span>
+                            </div>
+                            <span className="rounded-full border border-primary/30 bg-primary/12 px-2.5 py-1 text-xs font-black text-primary tabular-nums">
                               {progress}%
                             </span>
                           </div>
-                        </div>
-                        <Progress
-                          value={progress}
-                          className="h-2.5 bg-muted rounded-full"
-                        />
-                      </>
-                    )}
-                  </div>
-
-                  {/* High Density Stats Row */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-2 rounded-2xl border border-border/40 p-4 bg-background/50">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                        Sesiones / Ciclo
-                      </span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black tabular-nums">
-                          {routine.routines.training_days_per_week}
-                        </span>
-                        <span className="text-xs font-bold text-muted-foreground uppercase">
-                          Días
-                        </span>
-                      </div>
+                          <Progress
+                            value={progress}
+                            className="h-2 bg-muted rounded-full"
+                          />
+                        </>
+                      )}
                     </div>
-                    <div className="flex flex-col gap-2 rounded-2xl border border-border/40 p-4 bg-background/50">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                        Ciclo Total
-                      </span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black tabular-nums">
-                          {routine.routines.duration_weeks}
+
+                    <div className="grid grid-cols-2 gap-3 sm:col-span-5">
+                      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-background/70 p-4">
+                        <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                          Por ciclo
                         </span>
-                        <span className="text-xs font-bold text-muted-foreground uppercase">
-                          Semanas
+                        <div className="mt-2 flex items-baseline gap-1.5">
+                          <span className="text-2xl font-black tabular-nums text-foreground">
+                            {routine.routines.training_days_per_week}
+                          </span>
+                          <span className="text-[11px] font-bold uppercase text-muted-foreground">
+                            días
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col justify-between rounded-2xl border border-border/60 bg-background/70 p-4">
+                        <span className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                          Duración
                         </span>
+                        <div className="mt-2 flex items-baseline gap-1.5">
+                          {isContinuous ? (
+                            <span className="text-base font-black text-primary">
+                              Continuo
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-2xl font-black tabular-nums text-foreground">
+                                {routine.routines.duration_weeks}
+                              </span>
+                              <span className="text-[11px] font-bold uppercase text-muted-foreground">
+                                sem
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Next Session Area */}
                   {nw && (
-                    <div className="flex flex-col gap-6 pt-8 border-t border-border/40">
+                    <div className="flex flex-col gap-5 pt-6 border-t border-border/50">
                       <div className="flex flex-wrap items-center gap-2">
                         <div className="size-2 rounded-full bg-primary animate-pulse" />
-                        <h3 className="text-sm font-black uppercase tracking-[0.15em] text-foreground/80">
-                          Tu Próxima Cita
+                        <h3 className="text-xs font-black uppercase tracking-[0.16em] text-foreground">
+                          Tu Próxima Sesión
                         </h3>
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          className="ml-auto h-8 gap-1.5 rounded-full border border-border/50 px-3 text-xs font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          className="ml-auto h-8 gap-1.5 rounded-xl border-border/70 bg-background/70 px-3 text-xs font-bold text-foreground hover:border-primary/40 hover:text-primary"
                           onClick={() => setScheduleDialogOpen(true)}
                           aria-label="Cambiar sesión de hoy"
                         >
-                          <CalendarDays className="size-3.5" />
-                          Cambiar sesión
+                          <CalendarDays className="size-3.5 text-primary" />
+                          Cambiar día
                         </Button>
                       </div>
 
                       {nw.isComplete ? (
-                        <div className="flex flex-col items-center justify-center py-6 text-center bg-muted/10 rounded-2xl border border-dashed border-border/60">
-                          <TrendingUp className="size-8 text-primary/40 mb-3" />
-                          <p className="font-bold text-success text-lg">
+                        <div className="flex flex-col items-center justify-center py-6 text-center bg-background/60 rounded-2xl border border-dashed border-border/70">
+                          <TrendingUp className="size-8 text-primary mb-2.5" />
+                          <p className="font-black text-success text-base sm:text-lg">
                             {nw.message || "¡Objetivo cumplido!"}
                           </p>
-                          <p className="text-sm font-medium text-muted-foreground mt-1">
+                          <p className="text-xs sm:text-sm font-medium text-muted-foreground mt-1">
                             {nw.suggestedAction}
                           </p>
                         </div>
                       ) : (
-                        <div className="flex flex-col gap-6">
-                          <div className="p-5 rounded-2xl bg-primary/5 border border-primary/10">
-                            <p className="text-base font-bold leading-tight text-foreground">
+                        <div className="flex flex-col gap-5">
+                          <div className="rounded-2xl border border-primary/25 bg-primary/8 p-4">
+                            <p className="text-sm sm:text-base font-black leading-snug text-foreground">
                               {nw.message}
                             </p>
                             {nw.dayFocus && (
-                              <p className="mt-1.5 text-xs font-semibold text-primary">
+                              <p className="mt-1 text-xs font-bold text-primary">
                                 Enfoque: {nw.dayFocus}
                               </p>
                             )}
                             {nw.isRestDay && (
-                              <p className="mt-2 text-sm font-medium text-muted-foreground leading-relaxed">
+                              <p className="mt-1.5 text-xs sm:text-sm font-medium text-muted-foreground leading-relaxed">
                                 Aprovecha hoy para optimizar tu recuperación. El descanso es parte del crecimiento.
                               </p>
                             )}
                           </div>
 
+                          {!nw.isRestDay && (
+                            <Button
+                              asChild
+                              className="h-13 w-full text-sm sm:text-base font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-primary/20 transition-all hover:shadow-xl active:scale-[0.98]"
+                            >
+                              <Link href="/client/workout/start">
+                                Iniciar Sesión Ahora
+                                <ChevronRight className="size-5 ml-1.5" />
+                              </Link>
+                            </Button>
+                          )}
+
                           {!nw.isRestDay &&
                             nw.exercises &&
                             nw.exercises.length > 0 && (
-                              <div className="flex flex-col gap-4">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
-                                  Contenido de la sesión
-                                </span>
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                              <div className="flex flex-col gap-3.5">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                                    Ejercicios de hoy ({nw.exercises.length})
+                                  </span>
+                                  <span className="text-[10px] font-semibold text-muted-foreground">
+                                    Toca para ver técnica
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                   {nw.exercises.map((exercise) => {
                                     const raw = exercise.exercises;
                                     const exDetails = Array.isArray(raw)
@@ -394,15 +421,15 @@ export function ClientRoutinesContent({
                                           }
                                         }}
                                         className={cn(
-                                          "group relative flex cursor-pointer items-center gap-3.5 sm:gap-4 rounded-2xl border border-border/50 bg-background/50 p-3 sm:p-3.5 text-left transition-all hover:border-primary/30 hover:bg-background hover:shadow-md active:scale-[0.99]",
+                                          "group relative flex cursor-pointer items-center gap-3 rounded-2xl border border-border/70 bg-background/75 p-3 text-left transition-all hover:border-primary/40 hover:bg-background active:scale-[0.99]",
                                           !exDetails &&
                                             "cursor-default opacity-60",
                                           exDetails &&
-                                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                                         )}
                                       >
                                         {/* Thumbnail / GIF a la izquierda */}
-                                        <div className="relative size-16 sm:size-18 shrink-0 overflow-hidden rounded-xl bg-muted border border-border/40 shadow-xs">
+                                        <div className="relative size-14 sm:size-16 shrink-0 overflow-hidden rounded-xl bg-muted border border-border/60">
                                           <ExerciseMedia
                                             src={exDetails?.gif_url}
                                             fallbackSrc={exDetails?.image_url}
@@ -410,10 +437,9 @@ export function ClientRoutinesContent({
                                             variant="thumb"
                                             className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
                                           />
-                                          <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         </div>
 
-                                        {/* Datos del ejercicio al centro/derecha */}
+                                        {/* Datos del ejercicio */}
                                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                                           <div className="flex items-center gap-1.5 min-w-0">
                                             <span className="line-clamp-2 text-xs sm:text-sm font-black capitalize tracking-tight text-foreground group-hover:text-primary transition-colors leading-snug">
@@ -422,28 +448,28 @@ export function ClientRoutinesContent({
                                             {exercise.is_overridden && (
                                               <Badge
                                                 variant="outline"
-                                                className="shrink-0 h-4 px-1.5 text-[9px] font-bold uppercase tracking-wider border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-full"
+                                                className="shrink-0 h-4 px-1.5 text-[9px] font-bold uppercase tracking-wider border-primary/40 bg-primary/10 text-primary rounded-full"
                                               >
                                                 Cambiado
                                               </Badge>
                                             )}
                                           </div>
-                                          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground/80 tabular-nums whitespace-nowrap">
+                                          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground tabular-nums whitespace-nowrap">
                                             <span className="text-foreground font-black">{exercise.sets}</span>
-                                            <span className="text-[11px] font-medium text-muted-foreground">series</span>
-                                            <span className="text-muted-foreground/30 font-bold">·</span>
+                                            <span className="text-[11px] font-medium">series</span>
+                                            <span className="text-border">·</span>
                                             <span className="text-foreground font-black whitespace-nowrap">{exercise.reps}</span>
-                                            <span className="text-[11px] font-medium text-muted-foreground">reps</span>
+                                            <span className="text-[11px] font-medium">reps</span>
                                           </div>
                                           {exercise.notes?.trim() && (
-                                            <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-primary/90">
+                                            <p className="line-clamp-1 text-[11px] font-medium text-primary/90">
                                               Nota: {exercise.notes}
                                             </p>
                                           )}
                                         </div>
 
-                                        {/* Acciones compactas a la extrema derecha */}
-                                        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                                        {/* Acciones compactas */}
+                                        <div className="flex shrink-0 items-center gap-1">
                                           {exDetails && routines[0] && (
                                             <button
                                               type="button"
@@ -459,14 +485,14 @@ export function ClientRoutinesContent({
                                                 });
                                                 setSwapDrawerOpen(true);
                                               }}
-                                              className="flex size-8 sm:size-9 items-center justify-center rounded-full text-muted-foreground/50 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30 border border-transparent transition-all"
+                                              className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-primary/12 hover:text-primary transition-all"
                                               aria-label={`Cambiar ${displayExName} por alternativa`}
                                               title="Cambiar ejercicio"
                                             >
-                                              <RefreshCw className="size-3.5 sm:size-4" />
+                                              <RefreshCw className="size-3.5" />
                                             </button>
                                           )}
-                                          <div className="flex size-8 sm:size-9 items-center justify-center rounded-full text-muted-foreground/40 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+                                          <div className="flex size-8 items-center justify-center rounded-xl text-muted-foreground/60 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
                                             <Info className="size-4 shrink-0" />
                                           </div>
                                         </div>
@@ -476,8 +502,8 @@ export function ClientRoutinesContent({
                                 </div>
 
                                 {/* Cobertura Muscular de la Sesión */}
-                                <div className="mt-2 rounded-2xl border border-border/60 bg-background/60 p-4">
-                                  <p className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">
+                                <div className="mt-1 rounded-2xl border border-border/60 bg-background/70 p-4">
+                                  <p className="mb-3 text-[11px] font-black uppercase tracking-[0.14em] text-muted-foreground">
                                     Qué trabaja esta sesión
                                   </p>
                                   <WeeklyMuscleCoverage
@@ -500,18 +526,6 @@ export function ClientRoutinesContent({
                                 </div>
                               </div>
                             )}
-
-                          {!nw.isRestDay && (
-                            <Button
-                              asChild
-                              className="h-14 w-full text-base font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-primary/20 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-                            >
-                              <Link href="/client/workout/start">
-                                Iniciar Sesión Ahora
-                                <ChevronRight className="size-5 ml-2" />
-                              </Link>
-                            </Button>
-                          )}
                         </div>
                       )}
                     </div>
@@ -522,39 +536,47 @@ export function ClientRoutinesContent({
           })}
         </section>
 
-        <aside className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
+        <aside className="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
           {suggestions.length > 0 ? (
-            <Card className="overflow-hidden border-primary/20 bg-primary/5 shadow-md ring-1 ring-primary/5 rounded-3xl backdrop-blur-md">
-              <CardHeader className="pb-4 pt-6 px-6">
+            <Card className="relative overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+              />
+              <CardHeader className="relative z-10 pb-3 pt-5 px-5">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="size-4 text-primary" />
-                    <CardTitle className="text-lg font-black tracking-tight">
-                      Progresión
-                    </CardTitle>
+                    <div className="flex size-8 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary shrink-0">
+                      <TrendingUp className="size-4" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base font-black tracking-tight">
+                        Progresión
+                      </CardTitle>
+                      <CardDescription className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                        Sugerencias semanales
+                      </CardDescription>
+                    </div>
                   </div>
-                  <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                    Sugerencias Semanales
-                  </CardDescription>
                 </div>
               </CardHeader>
-              <CardContent className="px-6 pb-6 pt-2">
-                <div className="flex flex-col gap-3">
+              <CardContent className="relative z-10 px-5 pb-5 pt-2">
+                <div className="flex flex-col gap-2.5">
                   {suggestions.map((suggestion) => (
                     <div
                       key={suggestion.exerciseId}
-                      className="group flex flex-col gap-3 rounded-2xl border border-primary/10 bg-background/80 p-4 transition-all hover:bg-background hover:shadow-md"
+                      className="group flex flex-col gap-2.5 rounded-2xl border border-border/70 bg-background/75 p-3.5 transition-all hover:border-primary/35 hover:bg-background"
                     >
-                      <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center justify-between gap-3">
                         <p className="font-black text-sm capitalize group-hover:text-primary transition-colors">
                           {suggestion.exercise}
                         </p>
-                        <Badge className="h-5 rounded-md px-1.5 text-[9px] font-black uppercase tracking-tighter bg-primary/10 text-primary border-none">
-                          Goal
+                        <Badge className="h-5 rounded-full px-2 text-[9px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25">
+                          Meta
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 items-center">
+                      <div className="grid grid-cols-2 gap-3 items-center">
                         {suggestion.suggestedWeight != null && (
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
@@ -577,9 +599,9 @@ export function ClientRoutinesContent({
                         )}
                       </div>
 
-                      <div className="flex items-start gap-2 pt-3 border-t border-primary/5">
-                        <Info className="size-3 text-primary/40 mt-0.5 shrink-0" />
-                        <p className="text-[11px] font-medium leading-relaxed text-muted-foreground italic">
+                      <div className="flex items-start gap-2 pt-2.5 border-t border-border/50">
+                        <Info className="size-3.5 text-primary/70 mt-0.5 shrink-0" />
+                        <p className="text-[11px] font-medium leading-relaxed text-muted-foreground">
                           {suggestion.reason}
                         </p>
                       </div>
@@ -589,19 +611,21 @@ export function ClientRoutinesContent({
               </CardContent>
             </Card>
           ) : (
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl bg-card/50">
-              <CardHeader className="pb-4 pt-6 px-6">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="size-4 text-primary" />
-                  <CardTitle className="text-lg font-black tracking-tight">
+            <Card className="overflow-hidden border-border/80 shadow-sm rounded-3xl bg-card">
+              <CardHeader className="pb-3 pt-5 px-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex size-8 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary shrink-0">
+                    <TrendingUp className="size-4" />
+                  </div>
+                  <CardTitle className="text-base font-black tracking-tight">
                     Progresión
                   </CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="px-6 pb-6">
-                <div className="rounded-2xl bg-muted/15 p-5 border border-dashed border-border/60">
-                  <p className="text-sm font-medium text-muted-foreground text-pretty leading-relaxed mb-4">
-                    Registra tus entrenamientos para que nuestro sistema de inteligencia deportiva calcule tus cargas óptimas.
+              <CardContent className="px-5 pb-5">
+                <div className="rounded-2xl bg-background/70 p-4 border border-dashed border-border/70">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground text-pretty leading-relaxed mb-4">
+                    Registra tus entrenamientos para que el sistema calcule tus cargas óptimas semana a semana.
                   </p>
                   <Button
                     asChild
@@ -616,17 +640,21 @@ export function ClientRoutinesContent({
           )}
 
           {/* Quick Tip / Motivation Card */}
-          <Card className="overflow-hidden border-primary/20 shadow-sm rounded-3xl bg-linear-to-br from-primary/10 via-primary/5 to-transparent">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="size-8 rounded-xl bg-primary/15 flex items-center justify-center">
+          <Card className="relative overflow-hidden border-primary/25 shadow-sm rounded-3xl bg-card">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-16 -right-16 size-40 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+            />
+            <CardContent className="relative z-10 p-5">
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <div className="size-8 rounded-xl border border-primary/25 bg-primary/12 flex items-center justify-center">
                   <Info className="size-4 text-primary" />
                 </div>
-                <span className="text-xs font-black uppercase tracking-widest text-primary">
+                <span className="text-[11px] font-black uppercase tracking-[0.16em] text-primary">
                   Tip de hoy
                 </span>
               </div>
-              <p className="text-sm font-medium text-foreground/85 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-foreground/85 leading-relaxed">
                 &ldquo;La consistencia vence al talento cuando el talento no se esfuerza. Sigue tu plan al pie de la letra.&rdquo;
               </p>
             </CardContent>

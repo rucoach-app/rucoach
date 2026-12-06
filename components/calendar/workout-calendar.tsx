@@ -114,7 +114,7 @@ export function WorkoutCalendar({
     setSelected(initialSelectedForMonth(year, monthIndex, todayKey, sessionsByDate))
   }, [year, monthIndex, todayKey, sessionsByDate])
 
-  const { days, label, daysInMonth } = useMemo(() => {
+  const { days, monthOnly, label, daysInMonth } = useMemo(() => {
     const first = new Date(year, monthIndex, 1)
     const totalDaysInMonth = new Date(year, monthIndex + 1, 0).getDate()
     const firstDayOfWeek = first.getDay() // 0 Sun - 6 Sat
@@ -134,11 +134,17 @@ export function WorkoutCalendar({
       })
     }
 
-    const monthName = first.toLocaleDateString('es-MX', {
+    const rawMonth = first.toLocaleDateString('es-MX', {
       month: 'long',
-      year: 'numeric',
     })
-    return { days: gridDays, label: monthName, daysInMonth: totalDaysInMonth }
+    const formattedMonth =
+      rawMonth.charAt(0).toUpperCase() + rawMonth.slice(1)
+    return {
+      days: gridDays,
+      monthOnly: formattedMonth,
+      label: `${formattedMonth} ${year}`,
+      daysInMonth: totalDaysInMonth,
+    }
   }, [year, monthIndex])
 
   const selectedInfo = selected ? sessionsByDate[selected] : undefined
@@ -249,16 +255,62 @@ export function WorkoutCalendar({
       <div className="grid gap-5 lg:grid-cols-[1fr_minmax(300px,360px)] lg:items-start">
         {/* Calendar Grid Card */}
         <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/50 px-4 py-4 sm:px-6">
-            <div className="min-w-0">
-              <CardTitle className="truncate text-lg font-black capitalize tracking-tight sm:text-xl">
-                {label}
-              </CardTitle>
-              <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
-                Toca cualquier día para ver el detalle
-              </p>
+          <CardHeader className="flex flex-col gap-3 border-b border-border/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            {/* Mobile-first native month switcher: arrows flank the full month + year so long names like "Septiembre 2026" never overflow */}
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+              <Button
+                variant="outline"
+                size="icon"
+                className="size-9 shrink-0 rounded-xl border-border/70 bg-background/70 hover:border-primary/40 hover:text-primary sm:hidden"
+                asChild
+              >
+                <Link href={prevMonthHref} aria-label="Mes anterior" prefetch>
+                  <ChevronLeft className="size-4" aria-hidden />
+                </Link>
+              </Button>
+
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <CardTitle className="flex flex-wrap items-baseline justify-center gap-x-1.5 text-lg font-black tracking-tight sm:justify-start sm:text-xl">
+                  <span>{monthOnly}</span>
+                  <span className="font-bold tabular-nums text-muted-foreground">
+                    {year}
+                  </span>
+                </CardTitle>
+                <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
+                  Toca cualquier día para ver el detalle
+                </p>
+              </div>
+
+              <Button
+                variant="outline"
+                size="icon"
+                className="size-9 shrink-0 rounded-xl border-border/70 bg-background/70 hover:border-primary/40 hover:text-primary sm:hidden"
+                asChild
+              >
+                <Link href={nextMonthHref} aria-label="Mes siguiente" prefetch>
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              </Button>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+
+            {/* Mobile "Volver a hoy" pill when viewing another month */}
+            {!isCurrentMonth && (
+              <div className="flex justify-center sm:hidden">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-full border-primary/30 bg-primary/10 px-4 text-xs font-black text-primary hover:bg-primary/18"
+                  asChild
+                >
+                  <Link href={todayMonthHref} prefetch>
+                    Volver a hoy
+                  </Link>
+                </Button>
+              </div>
+            )}
+
+            {/* Desktop controls */}
+            <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
               {!isCurrentMonth && (
                 <Button
                   variant="outline"

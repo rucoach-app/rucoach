@@ -161,15 +161,19 @@ export function PhotosContent({
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left Aside: Studio Overview, Angle Checklist & Tips */}
-      <aside className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
-        <Card className="overflow-hidden rounded-3xl border-border/80 shadow-md ring-1 ring-primary/5 transition-all hover:shadow-lg">
-          <CardHeader className="space-y-4 pb-5">
-            <div className="flex items-center gap-4">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                <Camera className="size-5 text-primary" aria-hidden />
+      <aside className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(82px+1.5rem)] lg:self-start">
+        <Card className="relative overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+          />
+          <CardHeader className="relative z-10 space-y-4 pb-5">
+            <div className="flex items-center gap-3.5">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                <Camera className="size-4.5 text-primary" aria-hidden />
               </div>
               <div className="min-w-0 flex-1">
-                <CardTitle className="text-lg font-bold tracking-tight">
+                <CardTitle className="text-lg font-black tracking-tight">
                   Estudio Visual
                 </CardTitle>
                 <CardDescription className="text-xs font-medium">
@@ -182,7 +186,7 @@ export function PhotosContent({
               <Button
                 type="button"
                 onClick={() => setActiveTab("upload")}
-                className="h-11 w-full rounded-xl font-bold shadow-md shadow-primary/20"
+                className="h-11 w-full rounded-2xl font-black shadow-md shadow-primary/20"
               >
                 <UploadCloud className="mr-2 size-4" />
                 Registrar nueva foto
@@ -192,7 +196,7 @@ export function PhotosContent({
                 type="button"
                 variant="outline"
                 onClick={() => setActiveTab("compare")}
-                className="h-10 w-full rounded-xl text-xs font-semibold"
+                className="h-10 w-full rounded-2xl border-primary/30 bg-primary/8 text-xs font-bold text-primary hover:bg-primary/15"
               >
                 <Diff className="mr-2 size-4 text-primary" />
                 Ir al comparador Antes / Después
@@ -200,11 +204,11 @@ export function PhotosContent({
             ) : null}
           </CardHeader>
 
-          <CardContent className="space-y-6">
+          <CardContent className="relative z-10 space-y-5">
             {/* 4 Angle Coverage Cards */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
                   Perfiles registrados
                 </p>
                 <span className="text-[11px] font-semibold text-muted-foreground">
@@ -231,8 +235,8 @@ export function PhotosContent({
                       className={cn(
                         "group flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all",
                         isHighlighted
-                          ? "border-primary bg-primary/10 ring-1 ring-primary/30"
-                          : "border-border/60 bg-muted/15 hover:border-primary/40 hover:bg-muted/25",
+                          ? "border-primary bg-primary/12 ring-1 ring-primary/30"
+                          : "border-border/60 bg-background/70 hover:border-primary/40 hover:bg-background",
                       )}
                     >
                       <div className="flex items-center justify-between gap-1">
@@ -266,16 +270,16 @@ export function PhotosContent({
             </div>
 
             {/* Compact Tips Section */}
-            <div className="space-y-3 rounded-2xl border border-border/60 bg-muted/15 p-4">
+            <div className="space-y-3 rounded-2xl border border-border/60 bg-background/70 p-4">
               <div className="flex items-center gap-2">
-                <Info className="size-4 text-primary shrink-0" />
-                <p className="text-xs font-bold uppercase tracking-wider text-foreground">
+                <Info className="size-4 shrink-0 text-primary" />
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-foreground">
                   Tips para mejores fotos
                 </p>
               </div>
               <ul className="space-y-2.5 text-xs text-muted-foreground">
                 <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/12 text-[10px] font-black text-primary">
                     1
                   </span>
                   <span>
@@ -283,7 +287,7 @@ export function PhotosContent({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/12 text-[10px] font-black text-primary">
                     2
                   </span>
                   <span>
@@ -291,7 +295,7 @@ export function PhotosContent({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/12 text-[10px] font-black text-primary">
                     3
                   </span>
                   <span>
@@ -301,7 +305,7 @@ export function PhotosContent({
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+            <div className="rounded-2xl border border-primary/20 bg-primary/8 p-4">
               <p className="text-xs font-medium leading-relaxed text-primary">
                 &ldquo;La constancia en las fotos es tan importante como la constancia en el entrenamiento. Es tu mejor herramienta para ver lo que la báscula no te dice.&rdquo;
               </p>
@@ -312,30 +316,30 @@ export function PhotosContent({
 
       {/* Right Main Section */}
       <section className="order-1 min-w-0 lg:order-2 lg:col-span-8">
-        <Card className="overflow-hidden rounded-3xl border-border/80 shadow-md ring-1 ring-primary/5">
+        <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <CardHeader className="border-b bg-muted/5 px-5 pt-5 pb-4 sm:px-6">
+            <CardHeader className="border-b border-border/50 px-4 pt-4 pb-4 sm:px-6 sm:pt-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <TabsList className="no-scrollbar flex h-auto w-full items-center justify-start overflow-x-auto rounded-2xl border border-border/40 bg-muted/50 p-1 shadow-sm sm:w-fit">
+                <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl border border-border/60 bg-background/70 p-1 sm:inline-flex sm:w-fit">
                   <TabsTrigger
                     value="gallery"
-                    className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                    className="gap-1.5 rounded-xl px-3 py-2 text-xs font-bold sm:flex-none sm:shrink-0 sm:px-4 sm:text-sm data-[state=active]:shadow-sm"
                   >
-                    <LayoutGrid className="size-4" />
+                    <LayoutGrid className="size-4 shrink-0" />
                     <span>Galería</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="compare"
-                    className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                    className="gap-1.5 rounded-xl px-3 py-2 text-xs font-bold sm:flex-none sm:shrink-0 sm:px-4 sm:text-sm data-[state=active]:shadow-sm"
                   >
-                    <Diff className="size-4" />
+                    <Diff className="size-4 shrink-0" />
                     <span>Comparar</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="upload"
-                    className="shrink-0 gap-2 rounded-xl px-4 py-2 data-[state=active]:shadow-md"
+                    className="gap-1.5 rounded-xl px-3 py-2 text-xs font-bold sm:flex-none sm:shrink-0 sm:px-4 sm:text-sm data-[state=active]:shadow-sm"
                   >
-                    <UploadCloud className="size-4" />
+                    <UploadCloud className="size-4 shrink-0" />
                     <span>Subir</span>
                   </TabsTrigger>
                 </TabsList>
@@ -343,10 +347,10 @@ export function PhotosContent({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="secondary"
-                    className="gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold"
+                    className="gap-1.5 rounded-full border border-border/60 bg-background/70 px-3 py-1 text-xs font-bold"
                   >
                     <Camera className="size-3.5 text-primary" />
-                    <span>
+                    <span className="tabular-nums">
                       {photos.length}{" "}
                       {photos.length === 1
                         ? "foto registrada"
@@ -357,7 +361,7 @@ export function PhotosContent({
                   {photos.length >= 2 && (
                     <Badge
                       variant="outline"
-                      className="gap-1.5 rounded-xl border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+                      className="gap-1.5 rounded-full border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-500"
                     >
                       <Sparkles className="size-3.5" />
                       <span>Comparador activo</span>

@@ -173,18 +173,22 @@ export default async function ClientMeasurementsPage() {
       <div
         className={`${CLIENT_DATA_PAGE_SHELL} grid gap-6 lg:grid-cols-12 lg:items-start`}
       >
-        <aside className="flex flex-col gap-6 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
-          <Card className="overflow-hidden rounded-3xl border-border/80 shadow-md ring-1 ring-primary/5 transition-all hover:shadow-lg">
-            <CardHeader className="space-y-4 pb-6">
-              <div className="flex items-center gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary transition-transform hover:scale-105">
-                  <Scale className="size-5 text-primary" aria-hidden />
+        <aside className="flex flex-col gap-6 lg:col-span-4 lg:sticky lg:top-[calc(82px+1.5rem)] lg:self-start">
+          <Card className="relative overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+            />
+            <CardHeader className="relative z-10 space-y-4 pb-5">
+              <div className="flex items-center gap-3.5">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                  <Scale className="size-4.5 text-primary" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <CardTitle className="text-lg font-bold tracking-tight sm:text-xl">
+                  <CardTitle className="text-lg font-black tracking-tight sm:text-xl">
                     Mis Medidas
                   </CardTitle>
-                  <CardDescription className="text-sm font-medium leading-relaxed">
+                  <CardDescription className="text-xs font-medium leading-relaxed">
                     Registra y consulta tus datos antropométricos
                   </CardDescription>
                 </div>
@@ -201,9 +205,9 @@ export default async function ClientMeasurementsPage() {
                 }}
               />
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="relative z-10 space-y-5">
               {!latest ? (
-                <div className="rounded-2xl border border-dashed border-border/60 bg-muted/10 px-6 py-10 text-center">
+                <div className="rounded-2xl border border-dashed border-border/70 bg-background/50 px-6 py-10 text-center">
                   <p className="text-base font-bold text-foreground">
                     Sin registros todavía
                   </p>
@@ -212,32 +216,32 @@ export default async function ClientMeasurementsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4 pt-2">
-                  <div className="group relative overflow-hidden rounded-2xl border bg-muted/20 p-5 transition-all hover:bg-muted/30">
+                <div className="grid grid-cols-1 gap-3.5 pt-1">
+                  <div className="group relative overflow-hidden rounded-2xl border border-primary/25 bg-background/70 p-4.5 transition-colors hover:border-primary/45">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">
                         Peso Corporal
                       </p>
-                      <Scale className="size-4 text-muted-foreground/40 group-hover:text-primary/40" />
+                      <Scale className="size-4 text-primary/50" />
                     </div>
-                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-4xl font-black tabular-nums tracking-tighter text-foreground">
                         {latestWeight?.value ?? "—"}
-                        <span className="text-lg font-bold text-muted-foreground ml-1">
+                        <span className="ml-1 text-lg font-bold text-muted-foreground">
                           kg
                         </span>
                       </p>
                       {weightStats.deltaPrev !== null && (
                         <Badge
                           variant="secondary"
-                          className="rounded-lg px-2 py-0.5 text-[11px] font-bold tabular-nums text-primary bg-primary/10"
+                          className="rounded-full border border-primary/25 bg-primary/12 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-primary"
                         >
                           {formatDeltaText(weightStats.deltaPrev, "kg", true)}
                         </Badge>
                       )}
                     </div>
-                    <p className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground/80">
-                      <CalendarDays className="size-3.5 text-primary shrink-0" aria-hidden />
+                    <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+                      <CalendarDays className="size-3.5 shrink-0 text-primary" aria-hidden />
                       <span>
                         Actualizado el{" "}
                         {parseRecordedDate(
@@ -250,14 +254,14 @@ export default async function ClientMeasurementsPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="group rounded-2xl border bg-muted/20 p-5 transition-all hover:bg-muted/30">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="group rounded-2xl border border-border/60 bg-background/70 p-4 transition-colors hover:border-primary/35">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                         Cintura
                       </p>
                       <p className="mt-2 text-2xl font-black tabular-nums tracking-tight text-foreground">
                         {latestWaist?.value ?? "—"}
-                        <span className="text-sm font-bold text-muted-foreground ml-1">
+                        <span className="ml-1 text-sm font-bold text-muted-foreground">
                           cm
                         </span>
                       </p>
@@ -267,8 +271,8 @@ export default async function ClientMeasurementsPage() {
                         </p>
                       )}
                     </div>
-                    <div className="group rounded-2xl border bg-muted/20 p-5 transition-all hover:bg-muted/30">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                    <div className="group rounded-2xl border border-border/60 bg-background/70 p-4 transition-colors hover:border-primary/35">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                         Grasa %
                       </p>
                       <p className="mt-2 text-2xl font-black tabular-nums tracking-tight text-foreground">
@@ -285,14 +289,14 @@ export default async function ClientMeasurementsPage() {
                   </div>
 
                   {hasPerimeters && (
-                    <div className="grid grid-cols-2 gap-3 pt-1">
-                      <div className="group rounded-2xl border bg-muted/15 p-4 transition-all hover:bg-muted/25">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <div className="group rounded-2xl border border-border/60 bg-background/60 p-3.5 transition-colors hover:border-primary/35">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                           Pecho
                         </p>
                         <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-foreground">
                           {latestChest?.value ?? "—"}
-                          <span className="text-xs font-bold text-muted-foreground ml-1">
+                          <span className="ml-1 text-xs font-bold text-muted-foreground">
                             cm
                           </span>
                         </p>
@@ -302,13 +306,13 @@ export default async function ClientMeasurementsPage() {
                           </p>
                         )}
                       </div>
-                      <div className="group rounded-2xl border bg-muted/15 p-4 transition-all hover:bg-muted/25">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                      <div className="group rounded-2xl border border-border/60 bg-background/60 p-3.5 transition-colors hover:border-primary/35">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                           Cadera
                         </p>
                         <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-foreground">
                           {latestHip?.value ?? "—"}
-                          <span className="text-xs font-bold text-muted-foreground ml-1">
+                          <span className="ml-1 text-xs font-bold text-muted-foreground">
                             cm
                           </span>
                         </p>
@@ -318,13 +322,13 @@ export default async function ClientMeasurementsPage() {
                           </p>
                         )}
                       </div>
-                      <div className="group rounded-2xl border bg-muted/15 p-4 transition-all hover:bg-muted/25">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                      <div className="group rounded-2xl border border-border/60 bg-background/60 p-3.5 transition-colors hover:border-primary/35">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                           Brazo
                         </p>
                         <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-foreground">
                           {latestArm?.value ?? "—"}
-                          <span className="text-xs font-bold text-muted-foreground ml-1">
+                          <span className="ml-1 text-xs font-bold text-muted-foreground">
                             cm
                           </span>
                         </p>
@@ -334,13 +338,13 @@ export default async function ClientMeasurementsPage() {
                           </p>
                         )}
                       </div>
-                      <div className="group rounded-2xl border bg-muted/15 p-4 transition-all hover:bg-muted/25">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+                      <div className="group rounded-2xl border border-border/60 bg-background/60 p-3.5 transition-colors hover:border-primary/35">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-primary">
                           Muslo
                         </p>
                         <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-foreground">
                           {latestThigh?.value ?? "—"}
-                          <span className="text-xs font-bold text-muted-foreground ml-1">
+                          <span className="ml-1 text-xs font-bold text-muted-foreground">
                             cm
                           </span>
                         </p>
@@ -360,19 +364,23 @@ export default async function ClientMeasurementsPage() {
 
         <section className="min-w-0 lg:col-span-8 space-y-6">
           <div className="grid gap-6">
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+              <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <Ruler className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <Ruler className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Evolución</CardTitle>
-                    <CardDescription className="text-xs font-medium">Tendencia de tus medidas en el tiempo</CardDescription>
+                    <CardTitle className="text-base font-black tracking-tight sm:text-lg">
+                      Evolución
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium">
+                      Tendencia de tus medidas en el tiempo
+                    </CardDescription>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-5 sm:p-6">
                 <MeasurementsChartLazy
                   measurements={measurements.map((m) => ({
                     recorded_at: m.recorded_at,
@@ -388,19 +396,23 @@ export default async function ClientMeasurementsPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+              <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <Sparkles className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <Sparkles className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Composición Radar</CardTitle>
-                    <CardDescription className="text-xs font-medium">Balance actual de tus KPIs físicos</CardDescription>
+                    <CardTitle className="text-base font-black tracking-tight sm:text-lg">
+                      Composición Radar
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium">
+                      Balance actual de tus KPIs físicos
+                    </CardDescription>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-6 flex items-center justify-center min-h-[300px]">
+              <CardContent className="flex min-h-[300px] items-center justify-center p-5 sm:p-6">
                 <MeasurementsRadarChartLazy
                   measurements={measurements.map((m) => ({
                     recorded_at: m.recorded_at,
@@ -416,14 +428,14 @@ export default async function ClientMeasurementsPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+              <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <History className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <History className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">
+                    <CardTitle className="text-base font-black tracking-tight sm:text-lg">
                       Historial de Registros
                     </CardTitle>
                     <CardDescription className="text-xs font-medium">
@@ -432,7 +444,7 @@ export default async function ClientMeasurementsPage() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-5 sm:p-6">
                 <MeasurementsHistoryList measurements={measurements} />
               </CardContent>
             </Card>

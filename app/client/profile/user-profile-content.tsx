@@ -761,23 +761,23 @@ export function UserProfileContent({
       <Tabs defaultValue="account" className="flex flex-col gap-5">
         <TabsList
           className={cn(
-            "grid h-auto w-full gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 sm:flex sm:w-fit sm:items-center",
+            "grid h-auto w-full gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 sm:inline-flex sm:w-auto sm:items-center",
             membershipInfo ? "grid-cols-4" : "grid-cols-3",
           )}
         >
           <TabsTrigger
             value="account"
-            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
+            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <User className="size-4 shrink-0" />
-            <span className="truncate">Cuenta</span>
+            <span className="truncate sm:overflow-visible sm:whitespace-nowrap">Cuenta</span>
           </TabsTrigger>
           <TabsTrigger
             value="training"
-            className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
+            className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <Dumbbell className="size-4 shrink-0" />
-            <span className="truncate">Entreno</span>
+            <span className="truncate sm:overflow-visible sm:whitespace-nowrap">Entreno</span>
             {activePainReports.length > 0 && (
               <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-amber-500/20 text-[9px] font-black text-amber-500 sm:static sm:ml-0.5">
                 {activePainReports.length}
@@ -787,18 +787,19 @@ export function UserProfileContent({
           {membershipInfo && (
             <TabsTrigger
               value="membership"
-              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
+              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
             >
               <CreditCard className="size-4 shrink-0" />
-              <span className="truncate">Plan</span>
+              <span className="truncate sm:hidden">Plan</span>
+              <span className="hidden whitespace-nowrap sm:inline">Membresía</span>
             </TabsTrigger>
           )}
           <TabsTrigger
             value="security"
-            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm"
+            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold sm:min-h-10 sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
           >
             <Lock className="size-4 shrink-0" />
-            <span className="truncate">Seguridad</span>
+            <span className="truncate sm:overflow-visible sm:whitespace-nowrap">Seguridad</span>
           </TabsTrigger>
         </TabsList>
 

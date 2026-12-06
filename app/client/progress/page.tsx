@@ -378,24 +378,28 @@ export default async function ClientProgressPage() {
           className="grid min-w-0 grid-cols-3 gap-2.5 sm:gap-4 lg:col-span-12"
           aria-label="Resumen de progreso"
         >
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-3.5 shadow-xs sm:p-5">
-            <span className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-border/80 bg-card p-3.5 shadow-sm sm:p-5">
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Sesiones
             </span>
             <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-foreground sm:text-3xl">
               {sessionCountForChart}
             </p>
           </div>
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-3.5 shadow-xs sm:p-5">
-            <span className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="relative overflow-hidden flex min-w-0 flex-col justify-between rounded-3xl border border-primary/30 bg-card p-3.5 shadow-sm sm:p-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -right-12 size-28 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent)_0%,transparent_70%)]"
+            />
+            <span className="relative z-10 truncate text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
               PRs activos
             </span>
-            <p className="mt-1.5 text-xl font-black tabular-nums tracking-tight text-primary sm:text-3xl">
+            <p className="relative z-10 mt-1.5 text-xl font-black tabular-nums tracking-tight text-primary sm:text-3xl">
               {currentExercisePrs.length}
             </p>
           </div>
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-3.5 shadow-xs sm:p-5">
-            <span className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-border/80 bg-card p-3.5 shadow-sm sm:p-5">
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Volumen total
             </span>
             <p className="mt-1.5 truncate text-xl font-black tabular-nums tracking-tight text-foreground sm:text-3xl">
@@ -406,20 +410,24 @@ export default async function ClientProgressPage() {
           </div>
         </section>
 
-        <aside className="order-2 flex min-w-0 flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
-          <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-            <CardHeader className="pb-5 pt-6 px-6">
-              <div className="flex items-center gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 transition-transform active:scale-95">
-                  <Sparkles className="size-5 text-primary" aria-hidden />
+        <aside className="order-2 flex min-w-0 flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(82px+1.5rem)] lg:self-start">
+          <Card className="relative overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+            />
+            <CardHeader className="relative z-10 pb-4 pt-5 px-5">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                  <Sparkles className="size-4.5 text-primary" aria-hidden />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold tracking-tight">Análisis Inteligente</CardTitle>
-                  <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Insights pro</CardDescription>
+                  <CardTitle className="text-base font-black tracking-tight">Análisis Inteligente</CardTitle>
+                  <CardDescription className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Insights pro</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 px-6 pb-6 pt-0">
+            <CardContent className="relative z-10 flex flex-col gap-4 px-5 pb-5 pt-0">
               {strengthInsight.status === "ok" &&
                 strengthInsight.recentMilestone && (
                   <div className="group relative overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 p-5 ring-1 ring-primary/10 transition-all hover:bg-primary/10">
@@ -536,14 +544,14 @@ export default async function ClientProgressPage() {
 
         <section className="order-1 flex min-w-0 flex-col gap-6 lg:order-2 lg:col-span-8">
           <div className="grid gap-6">
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="pb-4 pt-5 px-5 sm:px-6 border-b border-border/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <Activity className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                    <Activity className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">
+                    <CardTitle className="text-base sm:text-lg font-black tracking-tight">
                       Mapa Anatómico: Balance, Fatiga y Fuerza Retenida
                     </CardTitle>
                     <CardDescription className="text-xs font-medium">
@@ -561,14 +569,14 @@ export default async function ClientProgressPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="pb-4 pt-5 px-5 sm:px-6 border-b border-border/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <CalendarDays className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                    <CalendarDays className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">
+                    <CardTitle className="text-base sm:text-lg font-black tracking-tight">
                       Consistencia Anual
                     </CardTitle>
                     <CardDescription className="text-xs font-medium">
@@ -593,19 +601,19 @@ export default async function ClientProgressPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="pb-4 pt-5 px-5 sm:px-6 border-b border-border/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <TrendingUp className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                    <TrendingUp className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Carga de Volumen</CardTitle>
+                    <CardTitle className="text-base sm:text-lg font-black tracking-tight">Carga de Volumen</CardTitle>
                     <CardDescription className="text-xs font-medium">Kilogramos totales movilizados por sesión</CardDescription>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 <VolumeChartLazy
                   sessions={(completedSessions || []).map((s) => {
                     const raw = s.total_volume_kg;
@@ -619,19 +627,19 @@ export default async function ClientProgressPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="pb-4 pt-6 px-6 border-b bg-muted/5">
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="pb-4 pt-5 px-5 sm:px-6 border-b border-border/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <Award className="size-5 text-primary" aria-hidden />
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                    <Award className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Progreso de Fuerza</CardTitle>
+                    <CardTitle className="text-base sm:text-lg font-black tracking-tight">Progreso de Fuerza</CardTitle>
                     <CardDescription className="text-xs font-medium">Curva de rendimiento histórico y récords personales</CardDescription>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 <ExerciseProgressChartLazy
                   exercises={exercises}
                   pointsByExerciseId={pointsByExerciseId}
@@ -640,15 +648,15 @@ export default async function ClientProgressPage() {
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-              <CardHeader className="border-b bg-muted/5 px-4 pb-4 pt-5 sm:px-6 sm:pt-6">
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="border-b border-border/50 px-5 pb-4 pt-5 sm:px-6">
                 <div className="flex min-w-0 items-center justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                      <Trophy className="size-5 text-primary" aria-hidden />
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                      <Trophy className="size-4.5 text-primary" aria-hidden />
                     </div>
                     <div className="min-w-0">
-                      <CardTitle className="text-base font-bold tracking-tight sm:text-lg">
+                      <CardTitle className="text-base font-black tracking-tight sm:text-lg">
                         Mis Récords Personales
                       </CardTitle>
                       <CardDescription className="text-xs font-medium">

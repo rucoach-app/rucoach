@@ -84,6 +84,14 @@ export default async function ClientWorkoutsPage({
 
   const rangeSessionCount = workoutSessions?.length ?? 0;
   const totalCompleted = stats.totalSessions ?? 0;
+  const rangeVolumeKg = (workoutSessions ?? []).reduce(
+    (sum, s) => sum + (Number(s.total_volume_kg) || 0),
+    0,
+  );
+  const rangeVolumeLabel =
+    rangeVolumeKg >= 1000
+      ? `${(rangeVolumeKg / 1000).toFixed(1)}t`
+      : `${Math.round(rangeVolumeKg).toLocaleString("es-MX")} kg`;
 
   const historySubtitle =
     totalCompleted === 0
@@ -93,49 +101,53 @@ export default async function ClientWorkoutsPage({
         : `${rangeSessionCount} ${rangeSessionCount === 1 ? "sesión" : "sesiones"} encontradas${totalCompleted > rangeSessionCount ? ` · ${totalCompleted} en total histórico` : ""}.`;
 
   const historyAside = (
-    <aside className="order-2 flex flex-col gap-6 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:self-start">
-      <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl transition-all hover:shadow-lg">
-        <CardHeader className="pb-5 pt-6 px-6">
-          <div className="flex items-center gap-4">
-            <div className="flex size-11 grow-0 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-              <Dumbbell className="size-5 text-primary" aria-hidden />
+    <aside className="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-4 lg:sticky lg:top-[calc(82px+1.5rem)] lg:self-start">
+      <Card className="relative overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_16%,transparent)_0%,transparent_70%)]"
+        />
+        <CardHeader className="relative z-10 pb-4 pt-5 px-5">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+              <Dumbbell className="size-4.5 text-primary" aria-hidden />
             </div>
             <div>
-              <CardTitle className="text-lg font-bold tracking-tight">Acciones</CardTitle>
-              <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
-                {totalCompleted === 0 ? "Comenzar" : "Gestión de Plan"}
+              <CardTitle className="text-base font-black tracking-tight">Resumen rápido</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                {totalCompleted === 0 ? "Comenzar" : "Tu constancia"}
               </CardDescription>
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4 px-6 pb-6 pt-0">
-          <div className="rounded-2xl border bg-muted/15 p-4 sm:p-5 ring-1 ring-border/5">
-            <p className="text-sm font-medium text-foreground leading-relaxed">
-              {totalCompleted === 0 ? (
-                <>
-                  Aún no tienes sesiones. Tu viaje fitness comienza con tu primera rutina completada.
-                </>
-              ) : (
-                <>
-                  Has completado <span className="tabular-nums font-black text-primary text-base">{totalCompleted}</span> sesiones en total. 
-                  {rangeSessionCount > 0 && (
-                    <span className="block mt-1 text-xs text-muted-foreground">
-                      Viendo <span className="font-bold text-foreground">{rangeSessionCount}</span> en el rango actual.
-                    </span>
-                  )}
-                </>
-              )}
-            </p>
+        <CardContent className="relative z-10 flex flex-col gap-4 px-5 pb-5 pt-0">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-2xl border border-border/60 bg-background/70 p-3 text-center">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Total histórico
+              </span>
+              <p className="mt-1 text-xl font-black tabular-nums text-primary">
+                {totalCompleted}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/60 bg-background/70 p-3 text-center">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Volumen rango
+              </span>
+              <p className="mt-1 text-xl font-black tabular-nums text-foreground">
+                {rangeVolumeLabel}
+              </p>
+            </div>
           </div>
-          
-          <div className="space-y-3">
-            <Button asChild className="h-12 w-full font-bold text-base rounded-2xl shadow-sm transition-all active:scale-[0.98]">
+
+          <div className="flex flex-col gap-2.5">
+            <Button asChild className="h-11 w-full font-black uppercase tracking-wider text-xs rounded-xl shadow-sm transition-all active:scale-[0.98]">
               <Link href="/client/routines">
                 Ir a mis rutinas
-                <ChevronRight className="ml-2 size-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
+                <ChevronRight className="ml-1.5 size-4 shrink-0" aria-hidden />
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-12 w-full font-bold text-sm rounded-2xl border-border/60 hover:bg-muted/30 transition-all active:scale-[0.98]">
+            <Button asChild variant="outline" className="h-10 w-full font-bold text-xs rounded-xl border-border/70 hover:border-primary/40 hover:text-primary transition-all">
               <Link href="/client/progress">Analizar mi progreso</Link>
             </Button>
           </div>
@@ -185,18 +197,18 @@ export default async function ClientWorkoutsPage({
               </CardContent>
             </Card>
           ) : (
-            <Card className="overflow-hidden border-border/80 shadow-md ring-1 ring-primary/5 rounded-3xl">
-              <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 pt-6 px-6 border-b bg-muted/5">
-                <div className="flex items-center gap-4">
-                  <div className="flex size-11 grow-0 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary">
-                    <CalendarDays className="size-5 text-primary" aria-hidden />
+            <Card className="overflow-hidden border-border/80 bg-card shadow-md rounded-3xl">
+              <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 pt-5 px-5 sm:px-6 border-b border-border/50">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/25 text-primary">
+                    <CalendarDays className="size-4.5 text-primary" aria-hidden />
                   </div>
                   <div className="min-w-0">
-                    <CardTitle className="text-xl font-bold tracking-tight">
+                    <CardTitle className="text-lg font-black tracking-tight">
                       Sesiones Completadas
                     </CardTitle>
-                    <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
-                      Rango de tiempo seleccionado
+                    <CardDescription className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Rango de fechas seleccionado
                     </CardDescription>
                   </div>
                 </div>
@@ -211,7 +223,7 @@ export default async function ClientWorkoutsPage({
                 </div>
               </CardHeader>
 
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 {!workoutSessions || workoutSessions.length === 0 ? (
                   <div className="rounded-3xl border border-dashed border-border/60 bg-muted/10 px-6 py-12 text-center transition-all">
                     <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-muted/20 mb-4">
@@ -241,7 +253,7 @@ export default async function ClientWorkoutsPage({
                       return (
                         <article
                           key={session.id}
-                          className="group relative flex flex-col gap-4 rounded-3xl border border-border/40 bg-card/40 p-5 sm:p-6 shadow-sm transition-all hover:shadow-xl hover:bg-card hover:border-primary/20 hover:-translate-y-0.5 overflow-hidden ring-1 ring-border/5"
+                          className="group relative flex flex-col gap-4 rounded-2xl border border-border/70 bg-background/75 p-4 sm:p-5 transition-all hover:bg-background hover:border-primary/40 overflow-hidden"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5 relative z-10">
                             <div className="min-w-0 flex flex-col gap-1 text-left">

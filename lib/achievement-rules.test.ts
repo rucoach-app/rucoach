@@ -49,6 +49,10 @@ describe('computeSymmetryStandards & computeCareerTonnageComparison', () => {
   it('computes relative strength tiers and next kg targets accurately', () => {
     const overview = computeSymmetryStandards({
       totalSessions: 40,
+      weeklyStreak: 6,
+      currentWeeklyStreak: 4,
+      sessionsThisWeek: 3,
+      progressPhotosCount: 4,
       level: 12,
       prCount: 8,
       maxVolumeKg: 11200,

@@ -193,6 +193,8 @@ export interface Achievement {
   requirement_type:
     | 'sessions'
     | 'streak'
+    | 'weekly_streak'
+    | 'progress_photos'
     | 'pr'
     | 'volume'
     | 'level'

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getAchievementsEarlyWorkoutTimezone } from '@/lib/constants'
 import { longestConsecutiveMonthStreak } from '@/lib/achievement-month-streak'
+import { computeWeeklyConsistency } from '@/lib/achievement-weekly-streak'
 import { liftBenchmarkKind } from '@/lib/achievement-rules'
 import {
   normalizeAchievementList,
@@ -22,6 +23,10 @@ export const XP_REWARDS = {
 export type ClientAchievementMetrics = {
   totalSessions: number
   streakDays: number
+  weeklyStreak: number
+  currentWeeklyStreak: number
+  sessionsThisWeek: number
+  progressPhotosCount: number
   level: number
   prCount: number
   maxVolumeKg: number
@@ -117,6 +122,10 @@ async function fetchClientAchievementMetrics(
   userId: string,
 ): Promise<Omit<ClientAchievementMetrics, 'totalSessions' | 'streakDays' | 'level'>> {
   const empty: Omit<ClientAchievementMetrics, 'totalSessions' | 'streakDays' | 'level'> = {
+    weeklyStreak: 0,
+    currentWeeklyStreak: 0,
+    sessionsThisWeek: 0,
+    progressPhotosCount: 0,
     prCount: 0,
     maxVolumeKg: 0,
     messagesSent: 0,
@@ -137,28 +146,39 @@ async function fetchClientAchievementMetrics(
 
   const tz = getAchievementsEarlyWorkoutTimezone()
 
-  const [prRows, msgHead, rollupsRes, measurements, clientRow] = await Promise.all([
-    supabase
-      .from('personal_records')
-      .select(
-        'exercise_id, exercise_name, estimated_1rm, exercises(name, name_es, exercise_type, uses_external_load, equipment)',
-      )
-      .eq('client_id', clientId),
-    supabase
-      .from('messages')
-      .select('*', { count: 'exact', head: true })
-      .eq('from_user_id', userId),
-    supabase.rpc('client_achievement_session_rollups', {
-      p_client_id: clientId,
-      p_tz: tz,
-    }),
-    supabase
-      .from('body_measurements')
-      .select('recorded_at, weight')
-      .eq('client_id', clientId)
-      .order('recorded_at', { ascending: false }),
-    supabase.from('clients').select('current_weight, initial_weight').eq('id', clientId).maybeSingle(),
-  ])
+  const [prRows, msgHead, rollupsRes, measurements, clientRow, photosHead, completedDatesRes] =
+    await Promise.all([
+      supabase
+        .from('personal_records')
+        .select(
+          'exercise_id, exercise_name, estimated_1rm, exercises(name, name_es, exercise_type, uses_external_load, equipment)',
+        )
+        .eq('client_id', clientId),
+      supabase
+        .from('messages')
+        .select('*', { count: 'exact', head: true })
+        .eq('from_user_id', userId),
+      supabase.rpc('client_achievement_session_rollups', {
+        p_client_id: clientId,
+        p_tz: tz,
+      }),
+      supabase
+        .from('body_measurements')
+        .select('recorded_at, weight')
+        .eq('client_id', clientId)
+        .order('recorded_at', { ascending: false }),
+      supabase.from('clients').select('current_weight, initial_weight').eq('id', clientId).maybeSingle(),
+      supabase
+        .from('progress_photos')
+        .select('*', { count: 'exact', head: true })
+        .eq('client_id', clientId),
+      supabase
+        .from('workout_sessions')
+        .select('started_at')
+        .eq('client_id', clientId)
+        .eq('status', 'completed')
+        .not('started_at', 'is', null),
+    ])
 
   const rollups = parseSessionRollups(rollupsRes.data)
 
@@ -213,6 +233,11 @@ async function fetchClientAchievementMetrics(
 
   const prCount = loadAwarePrRows.length
   const messagesSent = msgHead.count ?? 0
+  const progressPhotosCount = photosHead.count ?? 0
+  const completedSessionIsos = (completedDatesRes.data ?? [])
+    .map((r) => r.started_at)
+    .filter((v): v is string => typeof v === 'string' && v.length > 0)
+  const weeklyStats = computeWeeklyConsistency(completedSessionIsos, tz)
 
   const monthKeys = (measurements.data ?? [])
     .map((m) => m.recorded_at && monthKeyInTz(m.recorded_at, tz))
@@ -256,6 +281,10 @@ async function fetchClientAchievementMetrics(
   const ratio = (v: number) => (bw > 0 ? (v / bw) * 100 : 0)
 
   return {
+    weeklyStreak: weeklyStats.bestWeeklyStreak,
+    currentWeeklyStreak: weeklyStats.currentWeeklyStreak,
+    sessionsThisWeek: weeklyStats.sessionsThisWeek,
+    progressPhotosCount,
     prCount,
     maxVolumeKg,
     messagesSent,
@@ -285,6 +314,10 @@ function achievementQualified(achievement: Achievement, m: ClientAchievementMetr
       return m.totalSessions >= v
     case 'streak':
       return m.streakDays >= v
+    case 'weekly_streak':
+      return m.weeklyStreak >= v
+    case 'progress_photos':
+      return m.progressPhotosCount >= v
     case 'level':
       return m.level >= v
     case 'pr':
@@ -317,6 +350,10 @@ function progressValueForAchievement(achievement: Achievement, m: ClientAchievem
       return m.totalSessions
     case 'streak':
       return m.streakDays
+    case 'weekly_streak':
+      return m.weeklyStreak
+    case 'progress_photos':
+      return m.progressPhotosCount
     case 'level':
       return m.level
     case 'pr':

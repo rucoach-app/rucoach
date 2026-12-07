@@ -3,6 +3,7 @@ import {
   Activity,
   Award,
   CalendarDays,
+  Camera,
   Dumbbell,
   Flame,
   Medal,
@@ -10,6 +11,7 @@ import {
   Ruler,
   Scale,
   ShieldCheck,
+  Sparkles,
   Star,
   Sunrise,
   Target,
@@ -35,6 +37,9 @@ const ICON_BY_KEY: Record<string, LucideIcon> = {
   ruler: Ruler,
   sunrise: Sunrise,
   chat: MessageCircle,
+  camera: Camera,
+  calendar: CalendarDays,
+  sparkles: Sparkles,
 }
 
 export type DifficultyTierId = NonNullable<Achievement['rarity']>
@@ -115,6 +120,10 @@ export function achievementLucideIcon(a: Achievement): LucideIcon {
       return CalendarDays
     case 'streak':
       return Flame
+    case 'weekly_streak':
+      return CalendarDays
+    case 'progress_photos':
+      return Camera
     case 'pr':
       return TrendingUp
     case 'volume':
@@ -181,6 +190,14 @@ export function formatAchievementProgress(
     case 'streak':
       percent = Math.min(100, Math.round((current / target) * 100))
       line = `${current} / ${target} días seguidos entrenando`
+      break
+    case 'weekly_streak':
+      percent = Math.min(100, Math.round((current / target) * 100))
+      line = `${current} / ${target} semanas activas seguidas (2+ sesiones/sem)`
+      break
+    case 'progress_photos':
+      percent = Math.min(100, Math.round((current / target) * 100))
+      line = `${current} / ${target} ${target === 1 ? 'foto de progreso' : 'fotos de progreso'}`
       break
     case 'level':
       percent = Math.min(100, Math.round((current / target) * 100))
@@ -279,6 +296,18 @@ export function achievementActionMeta(a: Achievement): {
         href: '/client/routines',
         label: 'Mantener racha hoy',
         tip: 'Entrena de forma constante según tu plan semanal para construir el hábito sin interrupciones.',
+      }
+    case 'weekly_streak':
+      return {
+        href: '/client/routines',
+        label: 'Cumplir semana activa',
+        tip: 'Completa al menos 2 sesiones por semana (lunes a domingo) respetando tus días de descanso para sumar semanas consecutivas.',
+      }
+    case 'progress_photos':
+      return {
+        href: '/client/photos',
+        label: 'Subir foto de progreso',
+        tip: 'Documenta tu evolución física con buena luz y ángulos consistentes para desbloquear el comparador Antes / Después.',
       }
     case 'pr':
     case 'lift_bench_bw':

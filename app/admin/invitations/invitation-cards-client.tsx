@@ -272,10 +272,10 @@ export function InvitationCardsClient({
           return (
             <div
               key={code.id}
-              className={`group flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl border transition-all hover:bg-muted/30 ${
+              className={`group flex flex-col justify-between gap-4 rounded-3xl border p-4.5 transition-all lg:flex-row lg:items-center ${
                 isInactive || isExpired || isUsed
-                  ? "opacity-80 bg-muted/10 border-border/40"
-                  : "bg-card shadow-sm border-border/60 hover:shadow-md hover:border-primary/30"
+                  ? "border-border/50 bg-card/60 opacity-80"
+                  : "border-border/80 bg-card shadow-md hover:border-primary/40"
               }`}
             >
               {/* Left Details */}
@@ -506,15 +506,15 @@ export function InvitationCardsClient({
     <>
       <div className="space-y-6">
         {/* Barra de Filtros y Búsqueda */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border/50 shadow-sm">
+        <div className="flex flex-col justify-between gap-3 rounded-3xl border border-border/80 bg-card p-3.5 shadow-sm sm:flex-row sm:items-center">
           {/* Tabs de Rol */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
               size="sm"
               variant={roleFilter === "all" ? "default" : "ghost"}
               onClick={() => setRoleFilter("all")}
-              className="rounded-xl h-8 text-xs font-bold"
+              className="h-9 rounded-xl px-3.5 text-xs font-bold"
             >
               Todos ({codes.length})
             </Button>
@@ -523,7 +523,7 @@ export function InvitationCardsClient({
               size="sm"
               variant={roleFilter === "client" ? "default" : "ghost"}
               onClick={() => setRoleFilter("client")}
-              className="rounded-xl h-8 text-xs font-bold gap-1.5"
+              className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-bold"
             >
               <User className="size-3.5" />
               Clientes ({clientCount})
@@ -533,7 +533,7 @@ export function InvitationCardsClient({
               size="sm"
               variant={roleFilter === "admin" ? "default" : "ghost"}
               onClick={() => setRoleFilter("admin")}
-              className="rounded-xl h-8 text-xs font-bold gap-1.5"
+              className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-bold"
             >
               <ShieldCheck className="size-3.5" />
               Coaches ({adminCount})
@@ -542,13 +542,13 @@ export function InvitationCardsClient({
 
           {/* Buscador */}
           <div className="relative min-w-[220px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Buscar código o email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 pr-8 h-8 rounded-xl text-xs"
+              className="h-9 rounded-xl border-border/70 bg-background/70 pl-8.5 pr-8 text-xs"
             />
             {searchQuery && (
               <button

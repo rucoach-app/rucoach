@@ -300,32 +300,32 @@ export default async function AdminPaymentsPage() {
 
           {/* Alerta Operativa de Activaciones, Membresías Vencidas o Próximas a Vencer */}
           {clientsNeedingAttention.length > 0 && (
-            <Card className="overflow-hidden rounded-2xl border-destructive/30 bg-destructive/5 shadow-sm">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-destructive/15 text-destructive shrink-0">
-                        <AlertTriangle className="size-4" />
+            <Card className="overflow-hidden rounded-3xl border-destructive/35 bg-card shadow-md">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex flex-col gap-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-destructive/30 bg-destructive/12 text-destructive">
+                        <AlertTriangle className="size-4.5" />
                       </div>
                       <div>
-                        <h2 className="text-sm font-bold text-foreground">
+                        <h2 className="text-sm font-black tracking-tight text-foreground sm:text-base">
                           Activaciones y Renovaciones Requeridas ({clientsNeedingAttention.length})
                         </h2>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs font-medium text-muted-foreground">
                           Asesorados esperando confirmación de su primer pago o cuya vigencia ya venció / está por vencer.
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {clientsNeedingAttention.map((client) => {
                       const days = client.daysLeft ?? 0;
                       return (
                         <div
                           key={client.id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/80 px-3.5 py-2.5 shadow-xs"
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/70 px-3.5 py-3"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-foreground truncate">

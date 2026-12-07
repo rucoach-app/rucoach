@@ -278,7 +278,7 @@ export function PaymentCardsClient({
               placeholder="Buscar por asesorado, plan, referencia o método..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-11 rounded-xl bg-card/60 border-border/50 backdrop-blur-xl shadow-sm focus-visible:ring-primary/20 text-sm transition-all hover:bg-card/80"
+              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
             />
           </div>
           <Tabs
@@ -286,28 +286,28 @@ export function PaymentCardsClient({
             onValueChange={setStatusFilter}
             className="w-full sm:w-auto"
           >
-            <TabsList className="grid w-full grid-cols-4 sm:inline-flex sm:w-auto bg-muted/50 p-1 h-11 rounded-xl border border-border/40 shadow-sm">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-border/70 bg-card p-1 shadow-sm sm:inline-flex sm:h-11 sm:w-auto sm:gap-0">
               <TabsTrigger
                 value="all"
-                className="rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Todos ({counts.all})
               </TabsTrigger>
               <TabsTrigger
                 value="active"
-                className="rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Vigentes ({counts.activePeriod})
               </TabsTrigger>
               <TabsTrigger
                 value="expired"
-                className="rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Vencidos ({counts.expiredPeriod})
               </TabsTrigger>
               <TabsTrigger
                 value="pending"
-                className="rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Por cobrar ({counts.pendingCharge})
               </TabsTrigger>
@@ -402,12 +402,12 @@ export function PaymentCardsClient({
                   menuSections={menuSections}
                   className="h-full"
                   cardClassName={cn(
-                    "flex h-full flex-col overflow-hidden rounded-[1.5rem] border bg-card/60 backdrop-blur-xl shadow-sm transition-all hover:shadow-md",
+                    "flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-md transition-all",
                     validity.state === "expired"
-                      ? "border-destructive/30 hover:border-destructive/50"
+                      ? "border-destructive/35 hover:border-destructive/55"
                       : validity.state === "expiring_soon"
-                        ? "border-warning/35 hover:border-warning/50"
-                        : "border-border/50 hover:border-primary/20",
+                        ? "border-warning/40 hover:border-warning/60"
+                        : "border-border/80 hover:border-primary/40",
                   )}
                 >
                   <AdminCardHeaderWithActions menuSections={menuSections}>

@@ -149,7 +149,7 @@ export function RoutineCardsClient({
               placeholder="Buscar rutina por nombre u objetivo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-11 rounded-xl bg-card/60 border-border/50 backdrop-blur-xl shadow-sm focus-visible:ring-primary/20 text-sm transition-all hover:bg-card/80"
+              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
             />
           </div>
           <Tabs
@@ -157,28 +157,28 @@ export function RoutineCardsClient({
             onValueChange={setLevelFilter}
             className="w-full sm:w-auto"
           >
-            <TabsList className="grid w-full grid-cols-4 sm:inline-flex sm:w-auto bg-muted/50 p-1 h-11 rounded-xl border border-border/40 shadow-sm">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-border/70 bg-card p-1 shadow-sm sm:inline-flex sm:h-11 sm:w-auto sm:gap-0">
               <TabsTrigger
                 value="all"
-                className="rounded-lg px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Todas
               </TabsTrigger>
               <TabsTrigger
                 value="beginner"
-                className="rounded-lg px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Principiante
               </TabsTrigger>
               <TabsTrigger
                 value="intermediate"
-                className="rounded-lg px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Intermedio
               </TabsTrigger>
               <TabsTrigger
                 value="advanced"
-                className="rounded-lg px-3 py-1.5 text-xs sm:text-sm"
+                className="rounded-xl px-3 py-1.5 text-xs font-bold sm:flex-none sm:shrink-0 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 Avanzado
               </TabsTrigger>
@@ -281,7 +281,7 @@ export function RoutineCardsClient({
                   key={routine.id}
                   menuSections={menuSections}
                   className="h-full"
-                  cardClassName="flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/50 bg-card/60 shadow-sm backdrop-blur-xl transition-all duration-300 hover:shadow-md hover:border-primary/20 hover:-translate-y-1 group"
+                  cardClassName="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-md transition-all hover:border-primary/40"
                 >
                   <AdminCardHeaderWithActions menuSections={menuSections}>
                     <div className="flex flex-col gap-3">
@@ -364,18 +364,18 @@ export function RoutineCardsClient({
                           </span>
                         </div>
                       </div>
-                      <div className="mt-auto flex flex-col gap-3 rounded-[1rem] border border-border/40 bg-background/30 p-4 shadow-inner ring-1 ring-inset ring-black/5 dark:ring-white/5">
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <div className="mt-auto flex flex-col gap-2.5 rounded-2xl border border-border/60 bg-background/70 p-4">
+                        <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
                           <span>Carga semanal</span>
-                          <span className="text-primary">{intensity}%</span>
+                          <span className="tabular-nums text-primary">{intensity}%</span>
                         </div>
-                        <div className="overflow-hidden rounded-full border border-border/50 bg-muted/60 h-2.5">
+                        <div className="h-2 overflow-hidden rounded-full bg-muted/60">
                           <div
-                            className="h-full bg-gradient-to-r from-primary/80 to-primary rounded-full shadow-md shadow-primary/30"
+                            className="h-full rounded-full bg-primary shadow-xs shadow-primary/30"
                             style={{ width: `${Math.max(intensity, 8)}%` }}
                           />
                         </div>
-                        <p className="text-[11px] font-medium text-muted-foreground/80 leading-snug">
+                        <p className="text-[11px] font-medium leading-snug text-muted-foreground">
                           Carga estimada por frecuencia para planificación
                           semanal.
                         </p>

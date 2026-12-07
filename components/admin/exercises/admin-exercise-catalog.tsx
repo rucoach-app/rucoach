@@ -254,24 +254,24 @@ export function AdminExerciseCatalog({
   return (
     <>
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(96px+1.5rem)] lg:col-span-4 lg:self-start xl:col-span-3 pb-4">
-          <div className="relative overflow-hidden rounded-[1.25rem] border border-border/60 bg-gradient-to-b from-card to-card/50 shadow-sm backdrop-blur-xl transition-all duration-300 hover:shadow-md">
+        <aside className="flex flex-col gap-4 pb-4 lg:sticky lg:top-[calc(82px+1.5rem)] lg:col-span-4 lg:self-start xl:col-span-3">
+          <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card shadow-md">
             <div
-              className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-primary/10 blur-3xl transition-opacity duration-500"
+              className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_14%,transparent)_0%,transparent_70%)]"
               aria-hidden
             />
-            <div className="relative flex flex-col gap-6 p-5">
+            <div className="relative z-10 flex flex-col gap-5 p-5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-primary shadow-inner border border-primary/10">
-                    <Library className="size-5" aria-hidden />
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <Library className="size-4.5" aria-hidden />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-bold tracking-tight text-foreground">Biblioteca</p>
+                      <p className="text-sm font-black tracking-tight text-foreground">Biblioteca</p>
                       {isPending && <Loader2 className="size-3.5 animate-spin text-primary" />}
                     </div>
-                    <p className="text-xs font-medium text-muted-foreground mt-0.5">Filtra sin perder contexto</p>
+                    <p className="mt-0.5 text-xs font-medium text-muted-foreground">Filtra sin perder contexto</p>
                   </div>
                 </div>
                 <Button
@@ -332,7 +332,7 @@ export function AdminExerciseCatalog({
                 />
                 <Input
                   placeholder="Buscar por nombre…"
-                  className="h-12 w-full rounded-xl border-border/70 bg-background/50 pl-11 pr-9 shadow-sm transition-all focus-visible:border-primary/50 focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-primary/10 text-sm"
+                  className="h-11 w-full rounded-2xl border-border/70 bg-background/70 pl-11 pr-9 text-sm shadow-xs focus-visible:border-primary/50 focus-visible:ring-primary/20"
                   value={search}
                   onChange={(e) => handleSearch(e.target.value)}
                   aria-label="Buscar ejercicios"

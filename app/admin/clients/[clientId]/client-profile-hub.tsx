@@ -61,7 +61,16 @@ import {
   RotateCcw,
   CheckCircle2,
   MessageSquareQuote,
+  TrendingUp,
+  Award,
+  Sparkles,
 } from "lucide-react";
+import {
+  VolumeChartLazy,
+  ExerciseProgressChartLazy,
+} from "@/components/charts/progress-charts-lazy";
+import { MeasurementsChartLazy } from "@/components/charts/measurements-chart-lazy";
+import { MeasurementsRadarChartLazy } from "@/components/charts/measurements-radar-chart-lazy";
 import { BodyMap } from "@/components/anatomy/body-map";
 import {
   MuscleBalanceCard,
@@ -520,6 +529,99 @@ export function ClientProfileHub({
       }
       return { ...m, weightDelta };
     });
+  }, [bodyMeasurements]);
+
+  const completedSessionsAsc = useMemo(() => {
+    return [...(workoutSessions || [])]
+      .filter((s) => !s.status || s.status === "completed")
+      .sort(
+        (a, b) =>
+          new Date(a.started_at ?? a.created_at ?? 0).getTime() -
+          new Date(b.started_at ?? b.created_at ?? 0).getTime(),
+      );
+  }, [workoutSessions]);
+
+  const exerciseProgressData = useMemo(() => {
+    const byId = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        pointsByDate: Map<string, { achieved_at: string; weight_kg: number; reps: number | null }>;
+      }
+    >();
+
+    for (const s of completedSessionsAsc) {
+      const sessionDate = (s.started_at ?? s.finished_at ?? s.created_at ?? "") as string;
+      if (!sessionDate) continue;
+      const dateKey = sessionDate.slice(0, 10);
+      const logs = logsBySessionId.get(s.id) ?? [];
+
+      for (const log of logs) {
+        if (log.is_warmup) continue;
+        const weight = Number(log.weight_kg ?? 0);
+        if (!Number.isFinite(weight) || weight <= 0) continue;
+        const exId = String(log.exercise_id || log.exercise_name);
+        const exName = log.exercise_name || "Ejercicio";
+
+        let entry = byId.get(exId);
+        if (!entry) {
+          entry = { id: exId, name: exName, pointsByDate: new Map() };
+          byId.set(exId, entry);
+        }
+
+        const existing = entry.pointsByDate.get(dateKey);
+        const reps = log.reps != null && Number.isFinite(Number(log.reps)) ? Number(log.reps) : null;
+        if (!existing || weight > existing.weight_kg) {
+          entry.pointsByDate.set(dateKey, {
+            achieved_at: sessionDate,
+            weight_kg: weight,
+            reps,
+          });
+        }
+      }
+    }
+
+    const exercises = Array.from(byId.values())
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        count: item.pointsByDate.size,
+      }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"))
+      .map(({ id, name }) => ({ id, name }));
+
+    const pointsByExerciseId: Record<
+      string,
+      { achieved_at: string; weight_kg: number; reps?: number | null }[]
+    > = {};
+
+    for (const item of byId.values()) {
+      pointsByExerciseId[item.id] = Array.from(item.pointsByDate.values()).sort(
+        (a, b) =>
+          new Date(a.achieved_at).getTime() - new Date(b.achieved_at).getTime(),
+      );
+    }
+
+    return { exercises, pointsByExerciseId };
+  }, [completedSessionsAsc, logsBySessionId]);
+
+  const measurementsAsc = useMemo(() => {
+    return [...(bodyMeasurements || [])]
+      .sort(
+        (a, b) =>
+          new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime(),
+      )
+      .map((m) => ({
+        recorded_at: m.recorded_at,
+        weight: m.weight ?? null,
+        waist_cm: m.waist_cm ?? null,
+        body_fat_pct: m.body_fat_pct ?? null,
+        hip_cm: m.hip_cm ?? null,
+        chest_cm: m.chest_cm ?? null,
+        arm_cm: m.arm_cm ?? null,
+        thigh_cm: m.thigh_cm ?? null,
+      }));
   }, [bodyMeasurements]);
 
   async function saveNotes() {
@@ -1237,11 +1339,11 @@ export function ClientProfileHub({
           </Card>
         </TabsContent>
 
-        <TabsContent value="progress" className="flex flex-col gap-4 pt-2">
-          <div className="grid gap-4 lg:grid-cols-12">
-            <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden lg:col-span-7">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
+        <TabsContent value="progress" className="flex flex-col gap-6 pt-2">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md lg:col-span-7">
+              <CardHeader className="border-b border-border/50 pb-3">
+                <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight">
                   <Activity className="size-4 text-primary" />
                   Balance Muscular, Fatiga y Fuerza Retenida
                 </CardTitle>
@@ -1249,7 +1351,7 @@ export function ClientProfileHub({
                   Comparativa de series efectivas (completadas vs planificadas), decaimiento biomecánico de fatiga y retención de 1RM del atleta.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-5">
                 <MuscleBalanceCard
                   workoutHistory={richWorkoutHistory}
                   plannedWeeklyLoad={plannedWeeklyLoad}
@@ -1258,9 +1360,9 @@ export function ClientProfileHub({
               </CardContent>
             </Card>
 
-            <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden lg:col-span-5">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md lg:col-span-5">
+              <CardHeader className="border-b border-border/50 pb-3">
+                <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight">
                   <History className="size-4 text-primary" />
                   Consistencia Anual (52 semanas)
                 </CardTitle>
@@ -1268,34 +1370,89 @@ export function ClientProfileHub({
                   Frecuencia de entrenamiento y densidad de volumen diario del asesorado.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-5">
                 <ActivityHeatmap
-                  sessions={(workoutSessions || [])
-                    .filter((s) => !s.status || s.status === "completed")
-                    .map((s) => ({
-                      started_at: (s.started_at ?? s.finished_at ?? s.created_at ?? "") as string,
-                      total_volume_kg: Number.isFinite(Number(s.total_volume_kg))
-                        ? Number(s.total_volume_kg)
-                        : 0,
-                      duration_minutes:
-                        s.duration_minutes != null && Number.isFinite(Number(s.duration_minutes))
-                          ? Number(s.duration_minutes)
-                          : null,
-                    }))}
+                  sessions={completedSessionsAsc.map((s) => ({
+                    started_at: (s.started_at ?? s.finished_at ?? s.created_at ?? "") as string,
+                    total_volume_kg: Number.isFinite(Number(s.total_volume_kg))
+                      ? Number(s.total_volume_kg)
+                      : 0,
+                    duration_minutes:
+                      s.duration_minutes != null && Number.isFinite(Number(s.duration_minutes))
+                        ? Number(s.duration_minutes)
+                        : null,
+                  }))}
                 />
               </CardContent>
             </Card>
           </div>
 
-          <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">
-                Progreso (volumen total)
+          {/* Gráficas Interactivas (Carga de Volumen + Progreso de Fuerza 1RM por ejercicio) */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+              <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <TrendingUp className="size-4.5" aria-hidden />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-black tracking-tight">
+                      Carga de Volumen
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium">
+                      Kilogramos totales movilizados por sesión
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-6">
+                <VolumeChartLazy
+                  sessions={completedSessionsAsc.map((s) => {
+                    const raw = s.total_volume_kg;
+                    const n = typeof raw === "number" ? raw : Number(raw);
+                    return {
+                      started_at: (s.started_at ?? s.created_at) as string,
+                      total_volume_kg: Number.isFinite(n) ? n : null,
+                    };
+                  })}
+                />
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+              <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                    <Award className="size-4.5" aria-hidden />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-black tracking-tight">
+                      Progreso de Fuerza (1RM y Peso)
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium">
+                      Curva histórica por ejercicio para evaluar sobrecarga progresiva
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-6">
+                <ExerciseProgressChartLazy
+                  exercises={exerciseProgressData.exercises}
+                  pointsByExerciseId={exerciseProgressData.pointsByExerciseId}
+                  defaultExerciseId={exerciseProgressData.exercises[0]?.id}
+                />
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+            <CardHeader className="border-b border-border/50 pb-3">
+              <CardTitle className="text-base font-black tracking-tight">
+                Detalle de volumen por sesión
               </CardTitle>
               <CardDescription>
                 Últimas {PROGRESS_VIEWPORT} sesiones en orden cronológico. La
-                barra es proporcional al mayor volumen de esta lista (no a un
-                valor fijo).
+                barra es proporcional al mayor volumen de esta lista.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1380,12 +1537,58 @@ export function ClientProfileHub({
           </Card>
         </TabsContent>
 
-        <TabsContent value="measurements" className="flex flex-col gap-4 pt-2">
-          <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Ruler className="size-4" />
-                Medidas corporales
+        <TabsContent value="measurements" className="flex flex-col gap-6 pt-2">
+          {measurementsAsc.length > 0 && (
+            <div className="grid gap-6 lg:grid-cols-12">
+              <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md lg:col-span-7">
+                <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                      <Ruler className="size-4.5" aria-hidden />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base font-black tracking-tight">
+                        Evolución de Medidas
+                      </CardTitle>
+                      <CardDescription className="text-xs font-medium">
+                        Tendencia de peso, cintura, grasa corporal y perímetros
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4 sm:p-6">
+                  <MeasurementsChartLazy measurements={measurementsAsc} />
+                </CardContent>
+              </Card>
+
+              <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md lg:col-span-5">
+                <CardHeader className="border-b border-border/50 px-5 py-4 sm:px-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary">
+                      <Sparkles className="size-4.5" aria-hidden />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base font-black tracking-tight">
+                        Composición Radar
+                      </CardTitle>
+                      <CardDescription className="text-xs font-medium">
+                        Balance actual de sus KPIs antropométricos
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex min-h-[280px] items-center justify-center p-4 sm:p-6">
+                  <MeasurementsRadarChartLazy measurements={measurementsAsc} />
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <Card className="overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+            <CardHeader className="border-b border-border/50 pb-3">
+              <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight">
+                <Ruler className="size-4 text-primary" />
+                Historial de medidas corporales
               </CardTitle>
               <CardDescription>
                 Más recientes primero. Comparación de peso respecto a la

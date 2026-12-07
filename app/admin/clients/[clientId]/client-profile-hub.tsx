@@ -647,66 +647,66 @@ export function ClientProfileHub({
       )}
 
       <Tabs value={tab} onValueChange={setTab} className="w-full">
-        <div className="-mx-4 px-4 py-2 bg-background/95 border-b border-border/40 mb-2 sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:border-none sm:mb-0">
+        <div className="mb-2">
           <ScrollArea className="w-full whitespace-nowrap pb-1">
-            <TabsList className="inline-flex w-auto bg-card/60 backdrop-blur-xl p-1 h-12 rounded-[1rem] border border-border/50 shadow-sm mb-1">
+            <TabsList className="inline-flex h-12 w-auto rounded-2xl border border-border/70 bg-card p-1 shadow-sm">
               <TabsTrigger
                 value="summary"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Target className="size-4" />
                 Resumen
               </TabsTrigger>
               <TabsTrigger
                 value="routine"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Dumbbell className="size-4" />
                 Rutina
                 {overridesState.length > 0 && (
-                  <span className="ml-0.5 inline-flex size-5 items-center justify-center rounded-full bg-amber-500/20 text-[10px] font-black text-amber-600 dark:text-amber-400">
+                  <span className="ml-0.5 inline-flex size-5 items-center justify-center rounded-full bg-amber-500/20 text-[10px] font-black text-amber-400">
                     {overridesState.length}
                   </span>
                 )}
               </TabsTrigger>
               <TabsTrigger
                 value="history"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <History className="size-4" />
                 Historial
               </TabsTrigger>
               <TabsTrigger
                 value="progress"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <ArrowUpRight className="size-4" />
                 Progreso
               </TabsTrigger>
               <TabsTrigger
                 value="measurements"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Ruler className="size-4" />
                 Medidas
               </TabsTrigger>
               <TabsTrigger
                 value="photos"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Camera className="size-4" />
                 Fotos
               </TabsTrigger>
               <TabsTrigger
                 value="notes"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Notebook className="size-4" />
                 Notas
               </TabsTrigger>
               <TabsTrigger
                 value="achievements"
-                className="rounded-lg px-4 py-1.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:font-bold transition-all gap-2 text-[14px] font-medium"
+                className="shrink-0 gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
               >
                 <Trophy className="size-4" />
                 Logros
@@ -717,58 +717,66 @@ export function ClientProfileHub({
         </div>
 
         <TabsContent value="summary" className="flex flex-col gap-6 pt-2">
-          <div className="grid gap-3 grid-cols-2 lg:grid-cols-4 sm:gap-4">
-            <div className="flex flex-col justify-between gap-2.5 rounded-[1.5rem] border border-border/50 bg-card/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl transition-all hover:shadow-md">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
-                <ArrowUpRight className="size-3.5 sm:size-4" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="flex flex-col justify-between gap-2.5 rounded-3xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                <ArrowUpRight className="size-3.5 text-primary sm:size-4" />
                 Última sesión
               </div>
-              <div className="flex flex-col gap-0.5 sm:gap-1">
-                <div className="text-xl sm:text-2xl font-bold tracking-tight">
+              <div className="flex flex-col gap-0.5">
+                <div className="text-xl font-black tracking-tight sm:text-2xl">
                   {formatRelativeDays(lastSessionAt)}
                 </div>
-                <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">
-                  Fecha: {formatDate(lastSessionAt)}
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  {formatDate(lastSessionAt)}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-2.5 rounded-[1.5rem] border border-border/50 bg-card/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl transition-all hover:shadow-md">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
-                <Dumbbell className="size-3.5 sm:size-4" />
+            <div className="flex flex-col justify-between gap-2.5 rounded-3xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                <Dumbbell className="size-3.5 text-primary sm:size-4" />
                 Racha
               </div>
-              <div className="flex flex-col gap-0.5 sm:gap-1">
-                <div className="text-xl sm:text-2xl font-bold tracking-tight">{streakDays ?? "-"}</div>
-                <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">
+              <div className="flex flex-col gap-0.5">
+                <div className="text-xl font-black tabular-nums tracking-tight sm:text-2xl">
+                  {streakDays ?? "-"}
+                </div>
+                <div className="text-[11px] font-medium text-muted-foreground">
                   días consecutivos
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-2.5 rounded-[1.5rem] border border-border/50 bg-card/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl transition-all hover:shadow-md">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
-                <History className="size-3.5 sm:size-4" />
+            <div className="flex flex-col justify-between gap-2.5 rounded-3xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                <History className="size-3.5 text-primary sm:size-4" />
                 Tendencia
               </div>
-              <div className="flex flex-col gap-0.5 sm:gap-1">
-                <div className="text-xl sm:text-2xl font-bold tracking-tight text-balance">
+              <div className="flex flex-col gap-0.5">
+                <div className="text-xl font-black tracking-tight text-balance sm:text-2xl">
                   {trend === "up" ? "Creciendo" : trend === "down" ? "Bajando" : "Estable"}
                 </div>
-                <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">
+                <div className="text-[11px] font-medium text-muted-foreground">
                   volumen vs anterior
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-2.5 rounded-[1.5rem] border border-border/50 bg-card/60 p-4 sm:p-5 shadow-sm backdrop-blur-xl transition-all hover:shadow-md">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
+            <div className="relative flex flex-col justify-between gap-2.5 overflow-hidden rounded-3xl border border-primary/30 bg-card p-4 shadow-sm sm:p-5">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-10 -right-10 size-24 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent)_0%,transparent_70%)]"
+              />
+              <div className="relative z-10 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-primary">
                 <Trophy className="size-3.5 sm:size-4" />
                 Récords (PR)
               </div>
-              <div className="flex flex-col gap-0.5 sm:gap-1">
-                <div className="text-xl sm:text-2xl font-bold tracking-tight">{personalRecords?.length ?? 0}</div>
-                <div className="text-[10px] sm:text-xs font-medium text-muted-foreground">
+              <div className="relative z-10 flex flex-col gap-0.5">
+                <div className="text-xl font-black tabular-nums tracking-tight text-primary sm:text-2xl">
+                  {personalRecords?.length ?? 0}
+                </div>
+                <div className="text-[11px] font-medium text-muted-foreground">
                   hitos registrados
                 </div>
               </div>
@@ -777,13 +785,17 @@ export function ClientProfileHub({
 
           <div className="grid gap-6 lg:grid-cols-12">
              <div className="lg:col-span-8 flex flex-col gap-6">
-                <Card className="border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden">
-                  <CardHeader className="pb-4 sm:pb-5">
-                    <CardTitle className="text-[16px] sm:text-[17px] font-bold">Resumen del atleta</CardTitle>
+                <Card className="relative overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-20 -right-20 size-52 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_14%,transparent)_0%,transparent_70%)]"
+                  />
+                  <CardHeader className="relative z-10 pb-4 sm:pb-5">
+                    <CardTitle className="text-base font-black tracking-tight sm:text-lg">Resumen del atleta</CardTitle>
                   </CardHeader>
-                  <CardContent className="px-4 sm:px-6 pb-5 sm:pb-6">
+                  <CardContent className="relative z-10 px-4 pb-5 sm:px-6 sm:pb-6">
                     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
-                      <Avatar className="size-[5rem] sm:size-[4.5rem] rounded-[1.2rem] border-2 border-background shadow-sm shrink-0">
+                      <Avatar className="size-[5rem] sm:size-[4.5rem] rounded-2xl border-2 border-primary/30 shadow-sm shrink-0">
                         {client?.avatar_url ? (
                           <AvatarImage
                             src={client.avatar_url}
@@ -791,14 +803,14 @@ export function ClientProfileHub({
                             className="object-cover"
                           />
                         ) : null}
-                        <AvatarFallback className="bg-primary/20 text-primary font-black text-xl">
+                        <AvatarFallback className="bg-primary/15 text-primary font-black text-xl">
                           {(client?.full_name || "?").slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
 
                       <div className="flex flex-col gap-2 min-w-0 flex-1 w-full">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                          <div className="text-xl sm:text-2xl font-bold leading-tight break-words">
+                          <div className="text-xl sm:text-2xl font-black leading-tight tracking-tight break-words">
                             {client?.full_name || "-"}
                           </div>
                           <div className="flex justify-center sm:justify-start">
@@ -807,7 +819,7 @@ export function ClientProfileHub({
                             ) : null}
                           </div>
                         </div>
-                        <div className="flex flex-col gap-0.5 text-[13px] sm:text-[14px] font-medium opacity-90 text-muted-foreground items-center sm:items-start">
+                        <div className="flex flex-col gap-0.5 text-xs sm:text-sm font-medium text-muted-foreground items-center sm:items-start">
                           {client?.email ? (
                             <span className="break-all">{client.email}</span>
                           ) : (
@@ -816,12 +828,12 @@ export function ClientProfileHub({
                           {client?.phone && <span className="break-all">{client.phone}</span>}
                         </div>
                         <div className="mt-1 flex flex-col items-center sm:items-start gap-3">
-                          <div className="inline-flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-sm bg-muted/30 rounded-xl px-4 py-2.5 w-full sm:w-fit border border-border/20">
+                          <div className="inline-flex w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-border/60 bg-background/70 px-4 py-2.5 text-sm sm:w-fit sm:justify-start">
                             <span className="font-bold text-foreground">
                             {client?.plan_name ? client.plan_name : "Sin plan activo"}
                             </span>
                             <span className="opacity-30 text-muted-foreground hidden sm:inline">·</span>
-                            <span className="font-medium text-muted-foreground text-[13px]">
+                            <span className="font-medium text-muted-foreground text-xs">
                               {client?.days_until_expiry != null
                                 ? client.days_until_expiry > 0
                                   ? `Vence en ${client.days_until_expiry} días`
@@ -845,7 +857,7 @@ export function ClientProfileHub({
                           
                           <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                             {client?.goal && (
-                              <Badge variant="secondary" className="text-[10px] font-black uppercase tracking-widest gap-1.5 bg-primary/10 text-primary border-primary/20 py-1 px-2.5">
+                              <Badge variant="secondary" className="rounded-full border border-primary/25 bg-primary/12 px-3 py-1 text-[10px] font-black uppercase tracking-widest gap-1.5 text-primary">
                                 <Target className="size-3" />
                                 {getGoalLabel(client.goal)}
                               </Badge>
@@ -859,41 +871,41 @@ export function ClientProfileHub({
              </div>
 
              <div className="lg:col-span-4">
-                <Card className="h-full border-border/50 bg-card/60 backdrop-blur-xl rounded-[1.5rem] shadow-sm overflow-hidden transition-all hover:bg-card/80">
-                   <CardHeader className="pb-3 border-b border-border/30">
+                <Card className="h-full overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+                   <CardHeader className="border-b border-border/50 pb-3">
                       <div className="flex items-center justify-between">
-                         <CardTitle className="text-[15px] font-bold tracking-tight">Top Records (PRs)</CardTitle>
-                         <Trophy className="size-4 text-primary animate-pulse" />
+                         <CardTitle className="text-base font-black tracking-tight">Top Records (PRs)</CardTitle>
+                         <Trophy className="size-4 text-primary" />
                       </div>
                    </CardHeader>
                    <CardContent className="p-0">
                       <ScrollArea className="h-[240px] sm:h-[300px] lg:h-[200px]">
-                         <div className="divide-y divide-border/10">
+                         <div className="divide-y divide-border/40">
                             {personalRecords?.length > 0 ? (
                                personalRecords.slice(0, 10).map((pr) => (
-                                  <div key={pr.exercise_id} className="flex flex-col gap-1.5 p-4 transition-colors hover:bg-primary/5 group">
-                                     <div className="text-[12px] font-black uppercase tracking-wider text-muted-foreground/80 group-hover:text-primary transition-colors leading-tight">
+                                  <div key={pr.exercise_id} className="group flex flex-col gap-1 p-4 transition-colors hover:bg-background/60">
+                                     <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-primary leading-tight">
                                         {pr.exercise_name}
                                      </div>
                                      <div className="flex items-end justify-between gap-2">
-                                        <div className="text-xl font-black text-foreground italic flex items-baseline gap-1">
-                                           {pr.weight_kg} <span className="text-[10px] font-bold not-italic text-muted-foreground uppercase">kg</span>
-                                           <span className="mx-0.5 text-muted-foreground/30 not-italic">×</span>
-                                           {pr.reps} <span className="text-[10px] font-bold not-italic text-muted-foreground uppercase">reps</span>
+                                        <div className="flex items-baseline gap-1 text-lg font-black tabular-nums text-foreground">
+                                           {pr.weight_kg} <span className="text-[10px] font-bold text-muted-foreground uppercase">kg</span>
+                                           <span className="mx-0.5 text-muted-foreground/40">×</span>
+                                           {pr.reps} <span className="text-[10px] font-bold text-muted-foreground uppercase">reps</span>
                                         </div>
-                                        <time className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-tighter self-center mb-1">
+                                        <time className="text-[10px] font-semibold tabular-nums text-muted-foreground">
                                            {formatDate(pr.achieved_at)}
                                         </time>
                                      </div>
                                   </div>
                                 ))
                             ) : (
-                               <div className="flex flex-col items-center justify-center h-40 text-muted-foreground p-6 text-center">
+                               <div className="flex h-40 flex-col items-center justify-center p-6 text-center text-muted-foreground">
                                   <div className="relative mb-3">
-                                    <Dumbbell className="size-10 opacity-10" />
-                                    <Trophy className="size-5 opacity-20 absolute -bottom-1 -right-1" />
+                                    <Dumbbell className="size-10 opacity-15" />
+                                    <Trophy className="absolute -bottom-1 -right-1 size-5 opacity-25" />
                                   </div>
-                                  <div className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40">Sin récords aún</div>
+                                  <div className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50">Sin récords aún</div>
                                </div>
                             )}
                          </div>

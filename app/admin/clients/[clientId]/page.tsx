@@ -223,7 +223,7 @@ export default async function ClientProfilePage({
                 asChild
                 variant="outline"
                 size="sm"
-                className="flex-1 sm:flex-initial gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3.5"
+                className="flex-1 sm:flex-initial gap-1.5 rounded-xl border-border/70 bg-background/70 px-2.5 text-xs font-bold hover:border-primary/40 hover:text-primary sm:px-3.5 sm:text-sm"
               >
                 <Link href={`/admin/messages?clientId=${client.user_id}`}>
                   <MessageSquare className="size-3.5 sm:size-4 shrink-0" />
@@ -235,7 +235,7 @@ export default async function ClientProfilePage({
               asChild
               variant="outline"
               size="sm"
-              className="flex-1 sm:flex-initial gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3.5"
+              className="flex-1 sm:flex-initial gap-1.5 rounded-xl border-border/70 bg-background/70 px-2.5 text-xs font-bold hover:border-primary/40 hover:text-primary sm:px-3.5 sm:text-sm"
             >
               <Link href={`/admin/payments/new?clientId=${clientId}`}>
                 <CreditCard className="size-3.5 sm:size-4 shrink-0" />
@@ -248,7 +248,7 @@ export default async function ClientProfilePage({
               asChild
               variant="outline"
               size="sm"
-              className="flex-1 sm:flex-initial gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3.5"
+              className="flex-1 sm:flex-initial gap-1.5 rounded-xl border-border/70 bg-background/70 px-2.5 text-xs font-bold hover:border-primary/40 hover:text-primary sm:px-3.5 sm:text-sm"
             >
               <Link href={`/admin/clients/${clientId}/edit`}>
                 <Edit2 className="size-3.5 sm:size-4 shrink-0" />
@@ -260,7 +260,7 @@ export default async function ClientProfilePage({
             <Button
               asChild
               size="sm"
-              className="flex-1 sm:flex-initial gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3.5"
+              className="flex-1 sm:flex-initial gap-1.5 rounded-xl px-2.5 text-xs font-black shadow-sm shadow-primary/20 sm:px-3.5 sm:text-sm"
             >
               <Link href={`/admin/clients/${clientId}/assign-routine`}>
                 <Dumbbell className="size-3.5 sm:size-4 shrink-0" />

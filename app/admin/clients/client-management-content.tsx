@@ -52,6 +52,8 @@ import {
   AlertTriangle,
   AlertCircle,
   CreditCard,
+  ArrowRight,
+  MessageSquare,
 } from "lucide-react";
 import { deleteClient, updateClientStatus } from "@/app/actions/clients";
 import { toast } from "sonner";
@@ -216,48 +218,44 @@ export function ClientManagementContent({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* KPIs — mismo patrón que el dashboard del coach; color solo en el pozo del icono */}
+      {/* KPIs — 2026 Obsidian + Gold */}
       <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         <AdminKpiStatCard
           icon={Users}
           value={stats.total}
           label="Total"
           tone="primary"
-          className="bg-card/60 backdrop-blur-xl border-border/50 rounded-[1.5rem] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         />
         <AdminKpiStatCard
           icon={UserCheck}
           value={stats.active}
           label="Activos"
           tone="success"
-          className="bg-card/60 backdrop-blur-xl border-border/50 rounded-[1.5rem] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         />
         <AdminKpiStatCard
           icon={CalendarX}
           value={stats.expired}
           label="Vencidos"
           tone="destructive"
-          className="bg-card/60 backdrop-blur-xl border-border/50 rounded-[1.5rem] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         />
         <AdminKpiStatCard
           icon={UserX}
           value={stats.suspended}
           label="Suspendidos"
           tone="warning"
-          className="bg-card/60 backdrop-blur-xl border-border/50 rounded-[1.5rem] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
         />
       </div>
 
       {/* Main Content */}
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 z-10 size-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por nombre, email..."
+              placeholder="Buscar por nombre, email o teléfono..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-12 rounded-[1rem] bg-card/60 border-border/50 backdrop-blur-xl shadow-sm focus-visible:ring-primary/20 text-[15px] transition-all hover:bg-card/80"
+              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
             />
           </div>
           <div className="w-full sm:w-auto">
@@ -266,45 +264,45 @@ export function ClientManagementContent({
               onValueChange={setActiveTab}
               className="hidden sm:block"
             >
-              <TabsList className="inline-flex w-auto bg-muted/50 p-1 h-11 rounded-xl border border-border/40 shadow-sm">
+              <TabsList className="inline-flex h-11 w-auto rounded-2xl border border-border/70 bg-card p-1 shadow-sm">
                 <TabsTrigger
                   value="all"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
                   <Users className="size-3.5" />
                   Todos
                 </TabsTrigger>
                 <TabsTrigger
                   value="active"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
                   <UserCheck className="size-3.5" />
                   Activos
                 </TabsTrigger>
                 <TabsTrigger
                   value="pending"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
                   <AlertCircle className="size-3.5" />
                   Pendientes
                 </TabsTrigger>
                 <TabsTrigger
                   value="pending_payment"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
-                  <Badge variant="outline" className="px-1 text-[10px] w-3.5 h-3.5 p-0 flex items-center justify-center border-amber-500/50 bg-amber-500/10 text-amber-500">$</Badge>
+                  <CreditCard className="size-3.5" />
                   Falta Pago
                 </TabsTrigger>
                 <TabsTrigger
                   value="expired"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
                   <CalendarX className="size-3.5" />
                   Vencidos
                 </TabsTrigger>
                 <TabsTrigger
                   value="suspended"
-                  className="rounded-lg px-3 py-1.5 data-[state=active]:shadow-sm gap-2 text-sm"
+                  className="shrink-0 gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                 >
                   <UserX className="size-3.5" />
                   Susp.
@@ -313,7 +311,7 @@ export function ClientManagementContent({
             </Tabs>
             <div className="block sm:hidden w-full">
               <Select value={activeTab} onValueChange={setActiveTab}>
-                <SelectTrigger className="h-12 w-full bg-card/60 backdrop-blur-xl border-border/50 shadow-sm rounded-[1rem] px-4 font-bold text-[15px] text-foreground hover:bg-card/80 transition-all" aria-label="Seleccionar estado">
+                <SelectTrigger className="h-11 w-full rounded-2xl border-border/80 bg-card px-4 text-sm font-bold text-foreground shadow-sm" aria-label="Seleccionar estado">
                   <SelectValue placeholder="Estado" />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -437,11 +435,14 @@ export function ClientManagementContent({
                 <AdminCardWithActions
                   key={client.id}
                   menuSections={menuSections}
-                  cardClassName="border-border/50 bg-card/60 rounded-[1.5rem] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-primary/20 group pb-1"
+                  cardClassName="group overflow-hidden rounded-3xl border-border/80 bg-card shadow-md transition-all hover:border-primary/40"
                 >
                   <AdminCardHeaderWithActions menuSections={menuSections}>
-                    <div className="flex items-center gap-3.5">
-                      <Avatar className="size-[3.25rem] rounded-[1.1rem] border-2 border-background shadow-xs shrink-0 transition-transform group-hover:scale-105">
+                    <Link
+                      href={`/admin/clients/${client.id}`}
+                      className="flex min-w-0 items-center gap-3.5 focus-visible:outline-none"
+                    >
+                      <Avatar className="size-12 shrink-0 rounded-2xl border border-border/80 bg-background shadow-xs transition-colors group-hover:border-primary/50">
                         {client.avatarUrl ? (
                           <AvatarImage
                             src={client.avatarUrl}
@@ -449,55 +450,55 @@ export function ClientManagementContent({
                             className="object-cover"
                           />
                         ) : null}
-                        <AvatarFallback className="bg-primary/10 text-primary font-black text-sm">
+                        <AvatarFallback className="bg-primary/12 text-sm font-black text-primary">
                           {client.fullName.slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <CardTitle className="text-[17px] font-bold truncate leading-none mb-1 group-hover:text-primary transition-colors">
+                        <CardTitle className="mb-1 truncate text-base font-black leading-none tracking-tight transition-colors group-hover:text-primary">
                           {client.fullName}
                         </CardTitle>
-                        <CardDescription className="text-[13px] font-medium opacity-80 truncate">
+                        <CardDescription className="truncate text-xs font-medium text-muted-foreground">
                           {client.email || "Sin email"}
                         </CardDescription>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 mt-4 ml-1">
+                    </Link>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
                       <AdminClientStatusBadge status={getEffectiveStatus(client)} />
                       {client.planName && (
                         <Badge
                           variant="secondary"
-                          className="font-bold text-[10px] bg-secondary/60 text-secondary-foreground shadow-sm uppercase tracking-widest px-2.5 py-0.5"
+                          className="rounded-full border border-border/60 bg-background/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
                         >
                           {client.planName}
                         </Badge>
                       )}
                     </div>
                   </AdminCardHeaderWithActions>
-                  <CardContent className="flex flex-col gap-3 p-4 pt-4 px-4.5 bg-gradient-to-b from-transparent to-background/30">
+                  <CardContent className="flex flex-col gap-3 px-4.5 pb-4.5 pt-2">
                     <div className="grid grid-cols-2 gap-2.5">
-                      <div className="flex flex-col gap-1.5 rounded-[1rem] border border-border/40 bg-background/50 p-3 shadow-sm transition-colors hover:bg-background/80">
-                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
-                          <Dumbbell className="size-3.5" />
+                      <div className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-background/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                          <Dumbbell className="size-3 text-primary" />
                           Último Entreno
                         </div>
                         <div className="min-h-0">
-                          <p className="text-[14px] font-bold leading-tight text-foreground">
+                          <p className="text-sm font-bold leading-tight text-foreground">
                             {lastWorkout.primary}
                           </p>
                           {lastWorkout.secondary ? (
-                            <p className="mt-0.5 text-[11px] capitalize font-medium leading-snug text-muted-foreground">
+                            <p className="mt-0.5 text-[11px] font-medium capitalize leading-snug text-muted-foreground">
                               {lastWorkout.secondary}
                             </p>
                           ) : null}
                         </div>
                       </div>
-                      <div className="flex flex-col gap-1.5 rounded-[1rem] border border-border/40 bg-background/50 p-3 shadow-sm transition-colors hover:bg-background/80">
-                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase font-black tracking-widest opacity-80">
-                          <Calendar className="size-3.5" />
+                      <div className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-background/70 p-3">
+                        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                          <Calendar className="size-3 text-primary" />
                           Vencimiento
                         </div>
-                        <p className="text-[14px] font-bold leading-tight text-foreground">
+                        <p className="text-sm font-bold tabular-nums leading-tight text-foreground">
                           {client.membershipEnd
                             ? format(
                                 parseLocalDate(client.membershipEnd),
@@ -507,8 +508,8 @@ export function ClientManagementContent({
                             : "Sin fecha"}
                         </p>
                         {client.latestPaidPeriodEnd ? (
-                          <p className="text-[11px] leading-snug text-muted-foreground font-medium mt-0.5">
-                            Último pago: hasta{" "}
+                          <p className="mt-0.5 text-[11px] font-medium leading-snug text-muted-foreground">
+                            Pago: hasta{" "}
                             {format(
                               parseLocalDate(client.latestPaidPeriodEnd),
                               "d MMM yyyy",
@@ -520,25 +521,44 @@ export function ClientManagementContent({
                     </div>
 
                     {client.membershipVsLastPaymentMismatch ? (
-                      <div className="flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-950 dark:text-amber-100">
+                      <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-200">
                         <AlertTriangle
-                          className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                          className="mt-0.5 size-3.5 shrink-0 text-amber-400"
                           aria-hidden
                         />
                         <span>
                           La fecha de la ficha y la del{" "}
-                          <span className="font-medium">último pago</span> no
-                          coinciden. Actualiza el pago o la ficha para que
-                          administración y acceso queden alineados.
+                          <span className="font-semibold">último pago</span> no
+                          coinciden. Actualiza el pago o la ficha.
                         </span>
                       </div>
                     ) : null}
 
-                    <div className="flex items-center gap-2 px-1.5 mt-0.5 text-[12px] text-muted-foreground font-medium">
-                      <Target className="size-3.5 text-primary/70" />
-                      <span className="truncate opacity-80">
-                        {client.goal ? `Objetivo: ${getGoalLabel(client.goal)}` : "Sin objetivo especificado"}
-                      </span>
+                    <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3">
+                      <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Target className="size-3.5 shrink-0 text-primary" />
+                        <span className="truncate">
+                          {client.goal ? getGoalLabel(client.goal) : "Sin objetivo"}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {client.userId && (
+                          <Link
+                            href={`/admin/messages?clientId=${client.userId}`}
+                            aria-label={`Enviar mensaje a ${client.fullName}`}
+                            className="inline-flex size-8 items-center justify-center rounded-xl border border-border/70 bg-background/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            <MessageSquare className="size-3.5" />
+                          </Link>
+                        )}
+                        <Link
+                          href={`/admin/clients/${client.id}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-primary/30 bg-primary/10 px-3 text-xs font-black text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                        >
+                          <span>Ver ficha</span>
+                          <ArrowRight className="size-3" />
+                        </Link>
+                      </div>
                     </div>
 
                     {client.status === "pending" && (

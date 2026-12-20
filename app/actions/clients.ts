@@ -189,15 +189,33 @@ export async function deleteClient(clientId: string) {
     return { success: false, error: fetchError?.message || "Cliente no encontrado" };
   }
 
-  // If the client has registered and has a user_id, wiping their auth account cleans up everything thanks to ON DELETE CASCADE
+  const adminClient = createAdminClient();
+
+  // If the client has registered and has a user_id, wipe their auth account first.
+  // If the auth user was already deleted (orphaned profile/client row), continue cleaning public rows.
   if (clientToDelete.user_id) {
-    const adminAuth = createAdminClient();
-    const { error: deleteAuthError } = await adminAuth.auth.admin.deleteUser(
-      clientToDelete.user_id
+    const { error: deleteAuthError } = await adminClient.auth.admin.deleteUser(
+      clientToDelete.user_id,
     );
-    if (deleteAuthError) {
+    const isNotFound =
+      deleteAuthError?.status === 404 ||
+      deleteAuthError?.message?.toLowerCase().includes("not found");
+
+    if (deleteAuthError && !isNotFound) {
       return { success: false, error: deleteAuthError.message };
     }
+
+    // Ensure any orphaned client/profile rows are also cleaned up
+    await adminClient
+      .from("clients")
+      .delete()
+      .eq("id", clientId)
+      .eq("coach_id", user.id);
+
+    await adminClient
+      .from("profiles")
+      .delete()
+      .eq("id", clientToDelete.user_id);
   } else {
     // If the client never registered, just delete the client row
     const { error } = await supabase
@@ -210,6 +228,11 @@ export async function deleteClient(clientId: string) {
       return { success: false, error: error.message };
     }
   }
+
+  revalidatePath("/admin/clients");
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/messages");
 
   return { success: true };
 }

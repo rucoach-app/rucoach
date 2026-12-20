@@ -45,7 +45,7 @@ export function AdminKpiStatCard({
   return (
     <Card
       className={cn(
-        'py-0 gap-0 min-w-0 overflow-visible rounded-3xl border-border/80 bg-card shadow-sm transition-all hover:border-primary/35',
+        'py-0 gap-0 min-w-0 overflow-hidden rounded-3xl border-border/80 bg-card shadow-sm transition-all hover:border-primary/35',
         className,
       )}
     >
@@ -61,10 +61,10 @@ export function AdminKpiStatCard({
         </div>
         {badge ? <div className="min-w-0 text-right">{badge}</div> : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-1 p-4 pt-1">
+      <CardContent className="flex min-w-0 flex-col gap-1 p-3.5 pt-1 sm:p-4 sm:pt-1">
         <p
           className={cn(
-            'text-2xl font-black tabular-nums tracking-tight sm:text-3xl',
+            'truncate text-[clamp(1.125rem,5vw,1.625rem)] font-black leading-tight tabular-nums tracking-tight sm:text-3xl',
             valueClassName,
           )}
         >

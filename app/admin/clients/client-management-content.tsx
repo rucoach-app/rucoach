@@ -160,7 +160,9 @@ export function ClientManagementContent({
         setClients(clients.filter((c) => c.id !== deleteId));
         toast.success("¡Asesorado eliminado correctamente!");
       } else {
-        toast.error("No pudimos eliminar al asesorado. Intenta de nuevo.");
+        toast.error(
+          result.error || "No pudimos eliminar al asesorado. Intenta de nuevo.",
+        );
       }
     } catch {
       toast.error("No pudimos eliminar al asesorado. Revisa tu conexión.");

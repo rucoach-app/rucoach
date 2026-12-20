@@ -271,8 +271,8 @@ export function PaymentCardsClient({
   return (
     <>
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative flex-1 xl:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 z-10 size-4 text-muted-foreground" />
             <Input
               placeholder="Buscar por asesorado, plan, referencia o método..."
@@ -323,7 +323,7 @@ export function PaymentCardsClient({
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {filteredPayments.map((payment) => {
               const clientName =
                 payment.clients?.full_name || "Cliente desconocido";

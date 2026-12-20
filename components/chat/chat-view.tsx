@@ -492,9 +492,9 @@ function ThreadPane({
               : 'min-h-[58px] sm:min-h-[82px] py-2 sm:py-0',
           )}
         >
-          {/* Leading icon: back chevron only (admin mobile) */}
+          {/* Leading icon: back chevron only (admin mobile & tablet portrait) */}
           {isAdmin && onBack ? (
-            <div className="shrink-0 flex items-center h-full md:hidden">
+            <div className="shrink-0 flex items-center h-full lg:hidden">
               <Button
                 type="button"
                 variant="ghost"
@@ -1288,8 +1288,8 @@ export function ChatView({
       {/* ─── Inbox sidebar ─── */}
       <aside
         className={cn(
-          'flex min-h-0 w-full flex-col border-r border-border bg-muted/20 md:w-[min(100%,20rem)] md:shrink-0',
-          adminMobilePane === 'thread' && 'hidden md:flex',
+          'flex min-h-0 w-full flex-col border-r border-border bg-muted/20 lg:w-[min(100%,20rem)] lg:shrink-0',
+          adminMobilePane === 'thread' && 'hidden lg:flex',
         )}
         aria-label="Lista de conversaciones"
       >
@@ -1381,7 +1381,7 @@ export function ChatView({
       <section
         className={cn(
           'flex min-h-0 min-w-0 flex-1 flex-col',
-          isAdmin && adminMobilePane === 'inbox' && 'hidden md:flex',
+          isAdmin && adminMobilePane === 'inbox' && 'hidden lg:flex',
         )}
         aria-label={peer ? `Chat con ${peer.name}` : 'Selecciona conversación'}
       >

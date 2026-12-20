@@ -2,7 +2,6 @@ import { getAuthData } from "@/lib/auth-utils";
 import { redirect } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import {
   Plus,
@@ -10,9 +9,6 @@ import {
   Hourglass,
   TrendingUp,
   UserCheck,
-  AlertTriangle,
-  RefreshCw,
-  Clock,
 } from "lucide-react";
 import { AdminKpiStatCard } from "@/components/admin/admin-kpi-stat-card";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +16,7 @@ import {
   PaymentCardsClient,
   type PaymentCardItem,
 } from "./payment-cards-client";
+import { AttentionClientsPanel } from "./attention-clients-panel";
 import {
   ADMIN_DATA_PAGE_SHELL,
   AdminPageHeader,
@@ -298,83 +295,18 @@ export default async function AdminPaymentsPage() {
             />
           </div>
 
-          {/* Alerta Operativa de Activaciones, Membresías Vencidas o Próximas a Vencer */}
+          {/* Alerta Operativa colapsable de Activaciones, Membresías Vencidas o Próximas a Vencer */}
           {clientsNeedingAttention.length > 0 && (
-            <Card className="overflow-hidden rounded-3xl border-destructive/35 bg-card shadow-md">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex flex-col gap-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-destructive/30 bg-destructive/12 text-destructive">
-                        <AlertTriangle className="size-4.5" />
-                      </div>
-                      <div>
-                        <h2 className="text-sm font-black tracking-tight text-foreground sm:text-base">
-                          Activaciones y Renovaciones Requeridas ({clientsNeedingAttention.length})
-                        </h2>
-                        <p className="text-xs font-medium text-muted-foreground">
-                          Asesorados esperando confirmación de su primer pago o cuya vigencia ya venció / está por vencer.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {clientsNeedingAttention.map((client) => {
-                      const days = client.daysLeft ?? 0;
-                      return (
-                        <div
-                          key={client.id}
-                          className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/70 px-3.5 py-3"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-foreground truncate">
-                              {client.full_name}
-                            </p>
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                              {client.isPendingPayment ? (
-                                <Badge
-                                  variant="outline"
-                                  className="border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-1.5 py-0"
-                                >
-                                  Nuevo · Falta 1er pago
-                                </Badge>
-                              ) : client.isExpired ? (
-                                <Badge
-                                  variant="outline"
-                                  className="border-destructive/35 bg-destructive/10 text-destructive text-[10px] font-bold px-1.5 py-0"
-                                >
-                                  Vencida
-                                  {days < 0 ? ` hace ${Math.abs(days)}d` : ""}
-                                </Badge>
-                              ) : (
-                                <Badge
-                                  variant="outline"
-                                  className="border-warning/40 bg-warning/15 text-warning-foreground text-[10px] font-bold px-1.5 py-0"
-                                >
-                                  <Clock className="mr-1 size-2.5" />
-                                  Vence en {days}d
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          <Button
-                            asChild
-                            size="sm"
-                            className="h-8 rounded-lg px-2.5 text-xs font-bold shrink-0"
-                          >
-                            <Link href={`/admin/payments/new?clientId=${client.id}`}>
-                              <RefreshCw className="mr-1.5 size-3" />
-                              {client.isPendingPayment ? "Activar / Pagar" : "Renovar"}
-                            </Link>
-                          </Button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <AttentionClientsPanel
+              clients={clientsNeedingAttention.map((c) => ({
+                id: c.id,
+                full_name: c.full_name,
+                daysLeft: c.daysLeft,
+                isPendingPayment: c.isPendingPayment,
+                isExpired: c.isExpired,
+                isExpiringSoon: c.isExpiringSoon,
+              }))}
+            />
           )}
 
           {/* Payments List */}

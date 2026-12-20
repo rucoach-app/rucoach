@@ -248,8 +248,8 @@ export function ClientManagementContent({
 
       {/* Main Content */}
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative flex-1 xl:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 z-10 size-4 text-muted-foreground" />
             <Input
               placeholder="Buscar por nombre, email o teléfono..."
@@ -258,11 +258,11 @@ export function ClientManagementContent({
               className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
             />
           </div>
-          <div className="w-full sm:w-auto">
+          <div className="w-full xl:w-auto">
             <Tabs
               value={activeTab}
               onValueChange={setActiveTab}
-              className="hidden sm:block"
+              className="hidden xl:block"
             >
               <TabsList className="inline-flex h-11 w-auto rounded-2xl border border-border/70 bg-card p-1 shadow-sm">
                 <TabsTrigger
@@ -309,7 +309,7 @@ export function ClientManagementContent({
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-            <div className="block sm:hidden w-full">
+            <div className="block xl:hidden w-full">
               <Select value={activeTab} onValueChange={setActiveTab}>
                 <SelectTrigger className="h-11 w-full rounded-2xl border-border/80 bg-card px-4 text-sm font-bold text-foreground shadow-sm" aria-label="Seleccionar estado">
                   <SelectValue placeholder="Estado" />
@@ -361,7 +361,7 @@ export function ClientManagementContent({
         </div>
 
         {/* Bento Grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {filteredClients.length === 0 ? (
             <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl">
               <p className="text-muted-foreground">

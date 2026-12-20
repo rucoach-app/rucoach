@@ -36,9 +36,9 @@ export function AdminPageHeader({
         className,
       )}
     >
-      {/* Alineación exacta con el SidebarHeader (min-h-[58px] sm:min-h-[82px]) */}
-      <div className="w-full flex min-h-[58px] flex-col justify-center gap-2 py-2 sm:min-h-[82px] md:flex-row md:items-center md:justify-between md:gap-4 md:py-0 px-4 sm:px-6 md:px-8">
-        <div className="flex min-w-0 items-center gap-3 md:gap-4 h-full">
+      {/* Alineación exacta con el SidebarHeader (min-h-[58px] sm:min-h-[82px]); en iPad 768px apila actions si hay varias para nunca aplastar el título */}
+      <div className="w-full flex min-h-[58px] flex-col justify-center gap-2 py-2 sm:min-h-[82px] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-0 px-4 sm:px-6 md:px-8">
+        <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4 h-full">
           {/* Leading icon: back arrow or logo */}
           <div className="shrink-0 flex items-center h-full">
             {backHref ? (
@@ -91,7 +91,7 @@ export function AdminPageHeader({
 
         {/* Actions section */}
         {actions ? (
-          <div className="flex w-full flex-wrap gap-2.5 md:w-auto md:flex-row md:items-center md:justify-end shrink-0 md:h-full">
+          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap lg:justify-end shrink-0">
             {actions}
           </div>
         ) : null}

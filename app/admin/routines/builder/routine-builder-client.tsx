@@ -892,8 +892,8 @@ export function RoutineBuilderClient({
           </div>
         </CardHeader>
         <CardContent className="flex flex-col px-6 pb-6 pt-4">
-          <FieldGroup className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-x-8 md:gap-y-6">
-            <Field className="md:col-span-7 gap-1.5">
+          <FieldGroup className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-6">
+            <Field className="lg:col-span-7 gap-1.5">
               <FieldLabel htmlFor="routine-name" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Nombre de la rutina
               </FieldLabel>
@@ -905,8 +905,8 @@ export function RoutineBuilderClient({
                 className="h-11 rounded-xl bg-muted/30 focus-visible:bg-background shadow-xs border-border/60 transition-colors"
               />
             </Field>
-            <Field className="md:col-span-5 gap-1.5">
-              <div className="flex items-center justify-between gap-2">
+            <Field className="lg:col-span-5 gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <FieldLabel htmlFor="routine-duration" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   Vigencia / Duración
                 </FieldLabel>

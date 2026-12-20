@@ -277,25 +277,25 @@ export function CoachOverviewClient({
                   </div>
                 </div>
 
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 xl:grid-cols-3">
                   {pendingPaymentCards.map((c) => (
                     <div
                       key={c.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-card/90 px-3.5 py-2.5 shadow-xs"
+                      className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-amber-500/30 bg-card/90 p-3.5 shadow-xs"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-foreground truncate">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-foreground">
                           {c.fullName}
                         </p>
                         <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
                           Esperando confirmación de pago
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           asChild
                           size="sm"
-                          className="h-8 rounded-lg px-2.5 text-xs font-bold"
+                          className="h-9 flex-1 rounded-xl px-3 text-xs font-bold"
                         >
                           <Link href={`/admin/payments/new?clientId=${c.id}`}>
                             <CreditCard className="mr-1.5 size-3.5" />
@@ -306,7 +306,7 @@ export function CoachOverviewClient({
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-lg px-2.5 text-xs font-semibold"
+                          className="h-9 rounded-xl px-3 text-xs font-semibold"
                           onClick={() => handleStatusChange(c.id, "active")}
                         >
                           <UserCheck className="mr-1 size-3.5 text-emerald-500" />

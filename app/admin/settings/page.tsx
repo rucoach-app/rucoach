@@ -82,7 +82,7 @@ export default async function AdminSettingsPage({
       <div className={cn(ADMIN_DATA_PAGE_SHELL, "space-y-8")}>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
           <Tabs defaultValue={defaultTab} className="flex flex-col gap-6">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 shadow-sm sm:inline-flex sm:w-auto sm:items-center">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl border border-border/60 bg-muted/50 p-1 shadow-sm sm:inline-flex sm:w-fit sm:items-center">
               <TabsTrigger
                 value="profile"
                 className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-bold data-[state=active]:shadow-md sm:min-h-10 sm:flex-none sm:shrink-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"

@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { FieldGroup, Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { createInvitationCode } from "@/app/actions/invitations";
 import type { InvitationCodeItem } from "./invitation-cards-client";
@@ -309,27 +308,26 @@ export function NewInvitationForm({ onCodeCreated }: NewInvitationFormProps) {
                 }}
                 className="w-full"
               >
-                <ScrollArea className="w-full whitespace-nowrap">
-                  <TabsList className="inline-flex w-auto bg-muted/60 p-1 h-12 rounded-2xl border border-border/50 shadow-sm">
-                    <TabsTrigger
-                      value="client"
-                      type="button"
-                      className="rounded-xl px-4 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md gap-2 text-xs sm:text-sm font-semibold transition-all"
-                    >
-                      <User className="size-4" />
-                      Cliente (asesorado)
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="admin"
-                      type="button"
-                      className="rounded-xl px-4 py-2 data-[state=active]:bg-amber-600 data-[state=active]:text-white data-[state=active]:shadow-md gap-2 text-xs sm:text-sm font-semibold transition-all"
-                    >
-                      <ShieldCheck className="size-4" />
-                      Coach / Administrador
-                    </TabsTrigger>
-                  </TabsList>
-                  <ScrollBar orientation="horizontal" className="invisible" />
-                </ScrollArea>
+                <TabsList className="grid h-auto w-full grid-cols-2 rounded-2xl border border-border/60 bg-muted/60 p-1 shadow-sm sm:inline-flex sm:h-12 sm:w-fit">
+                  <TabsTrigger
+                    value="client"
+                    type="button"
+                    className="gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:flex-none sm:shrink-0 sm:gap-2 sm:px-4 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md"
+                  >
+                    <User className="size-4 shrink-0" />
+                    <span className="sm:hidden">Asesorado</span>
+                    <span className="hidden sm:inline">Cliente (asesorado)</span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="admin"
+                    type="button"
+                    className="gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:flex-none sm:shrink-0 sm:gap-2 sm:px-4 sm:text-sm data-[state=active]:bg-amber-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+                  >
+                    <ShieldCheck className="size-4 shrink-0" />
+                    <span className="sm:hidden">Coach</span>
+                    <span className="hidden sm:inline">Coach / Administrador</span>
+                  </TabsTrigger>
+                </TabsList>
               </Tabs>
               <div className="mt-3 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground bg-muted/20 p-3 rounded-xl border border-border/50">
                 {forRole === "admin" ? (
@@ -358,8 +356,8 @@ export function NewInvitationForm({ onCodeCreated }: NewInvitationFormProps) {
               </div>
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field className="sm:col-span-1">
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Field className="lg:col-span-1">
                 <FieldLabel htmlFor="email" className="text-xs font-semibold">
                   Email específico (opcional)
                 </FieldLabel>

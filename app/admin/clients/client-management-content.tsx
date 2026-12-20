@@ -468,8 +468,8 @@ export function ClientManagementContent({
                           {client.fullName.slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0">
-                        <CardTitle className="mb-1 truncate text-base font-black leading-none tracking-tight transition-colors group-hover:text-primary">
+                      <div className="min-w-0 flex-1">
+                        <CardTitle className="mb-1 line-clamp-2 text-base font-black leading-snug tracking-tight break-words transition-colors group-hover:text-primary">
                           {client.fullName}
                         </CardTitle>
                         <CardDescription className="truncate text-xs font-medium text-muted-foreground">

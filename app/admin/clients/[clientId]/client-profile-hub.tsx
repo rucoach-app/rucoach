@@ -205,8 +205,14 @@ function exerciseGroupsFromLogs(logs: SessionExerciseLogRow[]) {
   return order.map((name) => ({ name, sets: byName.get(name)! }));
 }
 
+function formatCleanKg(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(Number(value))) return "0";
+  const rounded = Math.round(Number(value) * 10) / 10;
+  return rounded.toLocaleString("es-MX", { maximumFractionDigits: 1 });
+}
+
 function formatSetLine(log: SessionExerciseLogRow) {
-  const w = log.weight_kg != null ? `${log.weight_kg} kg` : "—";
+  const w = log.weight_kg != null ? `${formatCleanKg(log.weight_kg)} kg` : "—";
   const r = log.reps != null ? `${log.reps} rep.` : "—";
   
   return (
@@ -991,7 +997,7 @@ export function ClientProfileHub({
                                      </div>
                                      <div className="flex items-end justify-between gap-2">
                                         <div className="flex items-baseline gap-1 text-lg font-black tabular-nums text-foreground">
-                                           {pr.weight_kg} <span className="text-[10px] font-bold text-muted-foreground uppercase">kg</span>
+                                           {formatCleanKg(pr.weight_kg)} <span className="text-[10px] font-bold text-muted-foreground uppercase">kg</span>
                                            <span className="mx-0.5 text-muted-foreground/40">×</span>
                                            {pr.reps} <span className="text-[10px] font-bold text-muted-foreground uppercase">reps</span>
                                         </div>
@@ -1233,7 +1239,7 @@ export function ClientProfileHub({
                     const vol = s.total_volume_kg ?? 0;
                     const volLabel =
                       vol > 0
-                        ? `${vol} kg de volumen`
+                        ? `${formatCleanKg(vol)} kg de volumen`
                         : "Volumen en 0 — puede ser sesión sin cargas registradas";
                     const feelingLabel =
                       s.feeling_score != null
@@ -1492,8 +1498,8 @@ export function ClientProfileHub({
                         key={s.id}
                         className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-card/40 p-4 transition-all hover:bg-card/60 hover:shadow-md sm:grid sm:grid-cols-[minmax(0,1fr)_6.5rem_minmax(0,1.5fr)] sm:items-center sm:gap-6"
                       >
-                        <div className="flex flex-row sm:flex-col justify-between items-center sm:items-start gap-1">
-                          <div className="min-w-0">
+                        <div className="flex flex-row items-center justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
+                          <div className="min-w-0 flex-1">
                             <div className={`text-[14px] font-bold tracking-tight ${isEmptyVol ? "text-muted-foreground/60" : "text-foreground"}`}>
                               {when.dateLine}
                             </div>
@@ -1503,13 +1509,15 @@ export function ClientProfileHub({
                               </div>
                             ) : null}
                           </div>
-                          <div className="sm:hidden tabular-nums text-sm font-black text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
-                            {vol} <span className="text-[10px] uppercase">kg</span>
+                          <div className="inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap rounded-lg bg-primary/12 px-2.5 py-1 text-sm font-black tabular-nums text-primary sm:hidden">
+                            <span>{formatCleanKg(vol)}</span>
+                            <span className="text-[10px] font-bold uppercase">kg</span>
                           </div>
                         </div>
 
-                        <div className="hidden sm:block tabular-nums text-base font-black text-primary italic">
-                          {vol} <span className="text-xs font-bold not-italic opacity-60">kg</span>
+                        <div className="hidden shrink-0 items-baseline gap-1 whitespace-nowrap text-base font-black tabular-nums text-primary sm:inline-flex">
+                          <span>{formatCleanKg(vol)}</span>
+                          <span className="text-xs font-bold opacity-70">kg</span>
                         </div>
 
                         <div className="min-w-0 flex flex-col gap-1.5 sm:pt-0">

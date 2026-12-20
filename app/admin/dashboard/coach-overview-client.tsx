@@ -739,8 +739,8 @@ export function CoachOverviewClient({
                             {c.fullName.slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="min-w-0">
-                          <CardTitle className="text-[17px] font-bold truncate leading-none mb-1 group-hover:text-primary transition-colors">
+                        <div className="min-w-0 flex-1">
+                          <CardTitle className="mb-1 line-clamp-2 text-base font-bold leading-snug break-words transition-colors group-hover:text-primary">
                             {c.fullName}
                           </CardTitle>
                           <div className="text-[13px] font-medium opacity-80 text-muted-foreground truncate">

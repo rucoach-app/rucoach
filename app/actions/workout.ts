@@ -182,7 +182,7 @@ export async function completeWorkoutSession(data: WorkoutCompletionData) {
       duration_minutes: safeDurationMinutes,
       exercises_completed: uniqueExercises,
       exercises_skipped: 0,
-      total_volume_kg: totalVolume,
+      total_volume_kg: Math.round(totalVolume * 10) / 10,
       feeling_score: data.rating,
       feeling_note: data.notes,
     })

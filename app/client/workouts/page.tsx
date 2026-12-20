@@ -331,7 +331,9 @@ export default async function ClientWorkoutsPage({
                                 </div>
                                 <div className="flex flex-col">
                                   <span className="text-sm font-black tabular-nums text-foreground leading-tight">
-                                    {session.total_volume_kg.toLocaleString()}
+                                    {(
+                                      Math.round(Number(session.total_volume_kg) * 10) / 10
+                                    ).toLocaleString("es-MX", { maximumFractionDigits: 1 })}
                                   </span>
                                   <span className="text-[10px] uppercase font-bold text-muted-foreground/60 tracking-widest">Total Volumen</span>
                                 </div>

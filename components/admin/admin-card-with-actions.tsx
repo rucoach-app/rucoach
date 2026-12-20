@@ -175,7 +175,7 @@ export function AdminCardHeaderWithActions({ children, menuSections }: AdminCard
 
   return (
     <CardHeader className="p-4 pb-0">
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">{children}</div>
         <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
           <DropdownMenuTrigger asChild>

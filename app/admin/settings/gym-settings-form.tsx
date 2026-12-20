@@ -190,14 +190,16 @@ export function GymSettingsForm({ initialData }: GymSettingsFormProps) {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Preferencias Locales
               </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <Field className="min-w-0">
                   <FieldLabel>Moneda de cobro</FieldLabel>
                   <Select value={currency} onValueChange={setCurrency}>
                     <SelectTrigger className="w-full">
-                      <div className="flex items-center gap-3">
-                        <Coins className="size-4 text-muted-foreground" />
-                        <SelectValue />
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
+                        <Coins className="size-4 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 truncate">
+                          <SelectValue />
+                        </span>
                       </div>
                     </SelectTrigger>
                     <SelectContent>
@@ -211,13 +213,15 @@ export function GymSettingsForm({ initialData }: GymSettingsFormProps) {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field>
+                <Field className="min-w-0">
                   <FieldLabel>Zona horaria</FieldLabel>
                   <Select value={timezone} onValueChange={setTimezone}>
                     <SelectTrigger className="w-full">
-                      <div className="flex items-center gap-3">
-                        <Globe2 className="size-4 text-muted-foreground" />
-                        <SelectValue />
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
+                        <Globe2 className="size-4 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 truncate">
+                          <SelectValue />
+                        </span>
                       </div>
                     </SelectTrigger>
                     <SelectContent>

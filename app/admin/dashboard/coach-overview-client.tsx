@@ -429,8 +429,8 @@ export function CoachOverviewClient({
           </Card>
         ) : (
           <>
-            <Card className="py-0 gap-0 rounded-3xl border-border/80 bg-card shadow-sm">
-              <CardHeader className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+            <Card className="py-0 gap-0 overflow-hidden rounded-3xl border-border/80 bg-card shadow-sm">
+              <CardHeader className="flex flex-col gap-4 p-4 xl:flex-row xl:items-start xl:justify-between sm:p-5">
                 <div className="min-w-0 flex-1">
                   <CardTitle className="text-sm font-black tracking-tight text-foreground">
                     Filtros
@@ -439,14 +439,14 @@ export function CoachOverviewClient({
                     Puedes combinar búsqueda por nombre, pestañas, plan y rutina.
                   </CardDescription>
                 </div>
-                <div className="w-full sm:w-auto">
+                <div className="w-full min-w-0 xl:w-auto">
                   <Tabs
                     value={activeTab}
                     onValueChange={(v) => {
                       setActiveTab(v);
                       if (v === "attention") scrollToClientsSection();
                     }}
-                    className="hidden sm:block"
+                    className="hidden lg:block"
                   >
                     <TabsList className="inline-flex w-auto bg-muted/50 p-1 h-auto rounded-2xl border border-border/60">
                       <TabsTrigger
@@ -480,7 +480,7 @@ export function CoachOverviewClient({
                     </TabsList>
                   </Tabs>
 
-                  <div className="block sm:hidden w-full mt-2">
+                  <div className="block lg:hidden w-full">
                     <Select
                       value={activeTab}
                       onValueChange={(v) => {
@@ -489,10 +489,18 @@ export function CoachOverviewClient({
                       }}
                     >
                       <SelectTrigger
-                        className="h-12 w-full bg-card/60 backdrop-blur-xl border-border/50 shadow-sm rounded-[1rem] px-4 font-bold text-[15px] text-foreground hover:bg-card/80 transition-all"
+                        className="h-11 w-full rounded-2xl border-border/80 bg-background/70 px-4 text-base font-bold text-foreground shadow-sm md:text-sm"
                         aria-label="Seleccionar vista"
                       >
-                        <SelectValue placeholder="Vista" />
+                        <SelectValue placeholder="Vista">
+                          {activeTab === "all"
+                            ? "Todos los asesorados"
+                            : activeTab === "activeWeek"
+                              ? "Activos (7 días)"
+                              : activeTab === "inactive3"
+                                ? "Baja actividad (3+ días)"
+                                : "Requieren atención"}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
                         <SelectGroup>
@@ -539,8 +547,8 @@ export function CoachOverviewClient({
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-5 p-4 pt-0 sm:p-5 sm:pt-0">
-                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-                  <div className="relative w-full sm:w-[260px]">
+                <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+                  <div className="relative w-full lg:w-[260px]">
                     <Search
                       className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                       aria-hidden
@@ -549,7 +557,7 @@ export function CoachOverviewClient({
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Buscar asesorado por nombre..."
-                      className="h-12 w-full rounded-[1rem] border-border/50 bg-card/60 pl-10 pr-9 text-[14px] font-medium backdrop-blur-xl shadow-sm transition-all hover:bg-card/80"
+                      className="h-11 w-full rounded-2xl border-border/80 bg-background/70 pl-10 pr-9 text-base font-medium shadow-sm md:text-sm"
                     />
                     {search && (
                       <button
@@ -623,7 +631,7 @@ export function CoachOverviewClient({
             </Card>
 
             {/* Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
               {filteredCards.map((c) => {
                 const menuSections: AdminCardMenuSection[] = [
                   {

@@ -278,7 +278,7 @@ export function PaymentCardsClient({
               placeholder="Buscar por asesorado, plan, referencia o método..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
+              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-base shadow-sm focus-visible:ring-primary/25 md:text-sm"
             />
           </div>
           <Tabs

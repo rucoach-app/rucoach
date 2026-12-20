@@ -332,7 +332,7 @@ export function AdminExerciseCatalog({
                 />
                 <Input
                   placeholder="Buscar por nombre…"
-                  className="h-11 w-full rounded-2xl border-border/70 bg-background/70 pl-11 pr-9 text-sm shadow-xs focus-visible:border-primary/50 focus-visible:ring-primary/20"
+                  className="h-11 w-full rounded-2xl border-border/70 bg-background/70 pl-11 pr-9 text-base shadow-xs focus-visible:border-primary/50 focus-visible:ring-primary/20 md:text-sm"
                   value={search}
                   onChange={(e) => handleSearch(e.target.value)}
                   aria-label="Buscar ejercicios"

@@ -125,7 +125,7 @@ export function AttentionClientsPanel({
                     <Button
                       asChild
                       size="sm"
-                      className="h-9 w-full shrink-0 rounded-xl px-3 text-xs font-black sm:w-auto"
+                      className="h-11 w-full shrink-0 rounded-xl px-3 text-xs font-black sm:h-9 sm:w-auto"
                     >
                       <Link href={`/admin/payments/new?clientId=${client.id}`}>
                         <RefreshCw className="mr-1.5 size-3.5" />

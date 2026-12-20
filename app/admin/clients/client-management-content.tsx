@@ -255,7 +255,7 @@ export function ClientManagementContent({
               placeholder="Buscar por nombre, email o teléfono..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-sm shadow-sm focus-visible:ring-primary/25"
+              className="h-11 rounded-2xl border-border/80 bg-card pl-10 text-base shadow-sm focus-visible:ring-primary/25 md:text-sm"
             />
           </div>
           <div className="w-full xl:w-auto">
@@ -311,8 +311,20 @@ export function ClientManagementContent({
             </Tabs>
             <div className="block xl:hidden w-full">
               <Select value={activeTab} onValueChange={setActiveTab}>
-                <SelectTrigger className="h-11 w-full rounded-2xl border-border/80 bg-card px-4 text-sm font-bold text-foreground shadow-sm" aria-label="Seleccionar estado">
-                  <SelectValue placeholder="Estado" />
+                <SelectTrigger className="h-11 w-full rounded-2xl border-border/80 bg-card px-4 text-base font-bold text-foreground shadow-sm md:text-sm" aria-label="Seleccionar estado">
+                  <SelectValue placeholder="Todos los estados">
+                    {activeTab === "all"
+                      ? "Todos"
+                      : activeTab === "active"
+                        ? "Activos"
+                        : activeTab === "pending"
+                          ? "Pendientes"
+                          : activeTab === "pending_payment"
+                            ? "Falta Pago"
+                            : activeTab === "expired"
+                              ? "Vencidos"
+                              : "Suspendidos"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   <SelectGroup>

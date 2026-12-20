@@ -548,7 +548,7 @@ export function InvitationCardsClient({
               placeholder="Buscar código o email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-xl border-border/70 bg-background/70 pl-8.5 pr-8 text-xs"
+              className="h-10 rounded-xl border-border/70 bg-background/70 pl-8.5 pr-8 text-base md:h-9 md:text-xs"
             />
             {searchQuery && (
               <button

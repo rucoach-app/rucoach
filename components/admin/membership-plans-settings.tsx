@@ -168,30 +168,30 @@ export function MembershipPlansSettings({
     }).format(amount);
 
   return (
-    <Card className="rounded-3xl border-border/80 shadow-md ring-1 ring-primary/5">
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-lg font-bold">
-            <CreditCard className="size-5 text-primary" />
-            Planes de Asesoría y Tarifas
+    <Card className="min-w-0 overflow-hidden rounded-3xl border-border/80 bg-card shadow-md">
+      <CardHeader className="flex flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight sm:text-lg">
+            <CreditCard className="size-5 shrink-0 text-primary" />
+            <span className="truncate">Planes de Asesoría y Tarifas</span>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             Configura los paquetes que aparecen al registrar cobros o dar de alta a tus asesorados.
           </CardDescription>
         </div>
         <Button
           type="button"
           onClick={openCreateDialog}
-          className="h-10 rounded-xl font-bold gap-1.5 shrink-0"
+          className="h-10 w-full shrink-0 gap-1.5 rounded-xl font-bold sm:w-auto"
         >
           <Plus className="size-4" />
           Nuevo plan
         </Button>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="px-4 sm:px-6">
         {plans.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-8 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/50 p-8 text-center">
             <CreditCard className="size-8 text-muted-foreground/50 mb-2" />
             <p className="text-sm font-bold text-foreground">
               Aún no tienes planes configurados
@@ -211,50 +211,50 @@ export function MembershipPlansSettings({
             </Button>
           </div>
         ) : (
-          <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className={`flex flex-col justify-between gap-4 rounded-2xl border p-4 transition-all ${
+                className={`flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl border p-3.5 transition-all sm:p-4 ${
                   plan.is_active
-                    ? "border-border/60 bg-card/60"
-                    : "border-border/40 bg-muted/20 opacity-65"
+                    ? "border-border/70 bg-background/70"
+                    : "border-border/40 bg-background/40 opacity-65"
                 }`}
               >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-base text-foreground">
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="truncate text-base font-bold text-foreground">
                           {plan.name}
                         </h3>
                         <Badge
                           variant={plan.is_active ? "secondary" : "outline"}
-                          className="text-[10px] font-bold"
+                          className="shrink-0 text-[10px] font-bold"
                         >
                           {plan.is_active ? "Activo" : "Inactivo"}
                         </Badge>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <CalendarClock className="size-3.5 text-primary" />
+                        <CalendarClock className="size-3.5 shrink-0 text-primary" />
                         <span>{plan.duration_days} días de vigencia</span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="text-xl font-black tabular-nums text-primary">
+                    <div className="shrink-0 text-right">
+                      <span className="text-lg font-black tabular-nums text-primary sm:text-xl">
                         {formatMoney(plan.price)}
                       </span>
                     </div>
                   </div>
                   {plan.description ? (
-                    <p className="text-xs text-muted-foreground leading-relaxed">
+                    <p className="text-xs leading-relaxed text-muted-foreground break-words">
                       {plan.description}
                     </p>
                   ) : null}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-border/40 pt-3">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+                  <div className="flex min-w-0 items-center gap-2">
                     <Switch
                       checked={plan.is_active}
                       disabled={togglingId === plan.id}
@@ -263,17 +263,17 @@ export function MembershipPlansSettings({
                       }
                       aria-label={`Activar o desactivar plan ${plan.name}`}
                     />
-                    <span className="text-xs text-muted-foreground">
-                      Disponible en cobros
+                    <span className="truncate text-xs text-muted-foreground">
+                      Disponible
                     </span>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => openEditDialog(plan)}
-                      className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
+                      className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-semibold"
                     >
                       <Edit2 className="size-3.5" />
                       Editar

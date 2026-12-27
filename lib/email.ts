@@ -5,6 +5,7 @@ import { InvitationEmail } from '@/emails/InvitationEmail'
 import { WelcomeEmail } from '@/emails/WelcomeEmail'
 import { NewRoutineEmail } from '@/emails/NewRoutineEmail'
 import { PaymentConfirmationEmail } from '@/emails/PaymentConfirmationEmail'
+import { MembershipExpiryReminderEmail } from '@/emails/MembershipExpiryReminderEmail'
 
 let resendInstance: Resend | null = null
 
@@ -188,4 +189,51 @@ export async function sendManualInvitationEmail(params: {
     clientName: params.forRole === 'admin' ? 'Coach' : 'Atleta',
     code: params.code
   })
+}
+
+/**
+ * Recordatorio automático de vencimiento de membresía (7, 3 o 1 día antes).
+ */
+export async function sendMembershipExpiryReminderEmail(params: {
+  to: string
+  clientName: string
+  daysBefore: 7 | 3 | 1
+  expiryDate: string
+  gymName?: string
+}): Promise<{ success: boolean; error?: string }> {
+  const resend = getResend()
+  if (!resend) return { success: false, error: 'Email no configurado' }
+
+  const gym = params.gymName?.trim() || 'RU Coach'
+  const subject =
+    params.daysBefore === 1
+      ? `⏳ Tu membresía en ${gym} vence mañana`
+      : params.daysBefore === 3
+        ? `📅 Tu membresía en ${gym} vence en 3 días`
+        : `🔔 Tu membresía en ${gym} vence en 7 días`
+
+  try {
+    const html = await render(
+      React.createElement(MembershipExpiryReminderEmail, {
+        clientName: params.clientName,
+        daysBefore: params.daysBefore,
+        expiryDate: params.expiryDate,
+        gymName: gym,
+        chatUrl: `${getAppUrl()}/client/messages`,
+      }),
+    )
+
+    const { error } = await resend.emails.send({
+      from: EMAIL_FROM,
+      to: [params.to],
+      subject,
+      html,
+    })
+
+    if (error) return { success: false, error: error.message }
+    return { success: true }
+  } catch (err) {
+    console.error('Error sending membership expiry reminder email:', err)
+    return { success: false, error: 'Error al enviar recordatorio de vencimiento' }
+  }
 }

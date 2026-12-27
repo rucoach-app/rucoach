@@ -127,37 +127,39 @@ export function ClientDashboardContent({
         backHref={null}
       />
       <div className={`${CLIENT_DATA_PAGE_SHELL} grid gap-4 sm:gap-6 lg:gap-8 lg:grid-cols-12`}>
-        {daysUntilExpiry !== null && daysUntilExpiry <= 5 && (
+        {daysUntilExpiry !== null && daysUntilExpiry <= 7 && (
           <div className="lg:col-span-12">
-            <Card className="overflow-hidden rounded-2xl border-warning/40 bg-warning/10 shadow-sm">
-              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="overflow-hidden rounded-3xl border-warning/40 bg-card shadow-md">
+              <CardContent className="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-warning/30 bg-warning/20 text-warning-foreground">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-warning/35 bg-warning/15 text-warning">
                     <CalendarClock className="size-4.5" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">
+                  <div className="min-w-0">
+                    <p className="text-sm font-black tracking-tight text-foreground">
                       {daysUntilExpiry < 0
                         ? "Tu membresía ha vencido"
                         : daysUntilExpiry === 0
                           ? "Tu membresía vence hoy"
-                          : `Tu membresía vence en ${daysUntilExpiry} día${daysUntilExpiry === 1 ? "" : "s"}`}
+                          : daysUntilExpiry === 1
+                            ? "Tu membresía vence mañana"
+                            : `Tu membresía vence en ${daysUntilExpiry} días`}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                       {formattedExpiry
                         ? `Fecha de corte: ${formattedExpiry}. Coordina tu renovación con tu coach para mantener acceso continuo.`
                         : "Coordina tu renovación con tu coach para mantener acceso continuo."}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs font-bold">
                     <Link href="/client/profile#membership">
                       <CreditCard className="mr-1.5 size-3.5" />
                       Ver mi membresía
                     </Link>
                   </Button>
-                  <Button asChild size="sm" className="h-9 rounded-xl text-xs font-bold">
+                  <Button asChild size="sm" className="h-9 rounded-xl text-xs font-black">
                     <Link href="/client/messages">Contactar coach</Link>
                   </Button>
                 </div>
@@ -166,7 +168,7 @@ export function ClientDashboardContent({
           </div>
         )}
 
-        <aside className="order-2 xl:order-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 lg:col-span-12 xl:col-span-4 xl:sticky xl:top-[calc(96px+1.5rem)] xl:self-start">
+        <aside className="order-2 xl:order-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 lg:col-span-12 xl:col-span-4 xl:sticky xl:top-[calc(82px+1.5rem)] xl:self-start">
           <LevelProgress
             levelInfo={levelInfo}
             username={profile?.username || profile?.full_name}

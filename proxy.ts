@@ -62,6 +62,7 @@ export async function proxy(request: NextRequest) {
     '/welcome',
     '/offline',
     '/api/invitations',
+    '/api/cron',
     '/opengraph-image',
     '/twitter-image',
     '/favicon.ico',

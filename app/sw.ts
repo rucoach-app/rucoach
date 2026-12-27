@@ -76,14 +76,20 @@ self.addEventListener("push", (event) => {
   const incomingBody =
     data.body || "Tienes una nueva actualización de tu entrenamiento.";
 
+  const ua = self.navigator?.userAgent ?? "";
+  const isAndroid = /android/i.test(ua);
+  const isIOS = /iphone|ipad|ipod/i.test(ua);
+
   const baseOptions: NotificationOptions & {
     vibrate?: number[];
     renotify?: boolean;
     timestamp?: number;
   } = {
-    icon: "/android-chrome-192x192.png",
-    badge: "/favicon-32x32.png",
-    vibrate: [100, 50, 100],
+    // En Android PWA el sistema ya muestra el ícono de la app a la izquierda;
+    // pasar `icon` con el mismo logo lo duplicaba como miniatura a la derecha.
+    // En iOS 16.4+ PWA Safari siempre usa el ícono instalado en pantalla de inicio.
+    ...(!isAndroid && !isIOS ? { icon: "/android-chrome-192x192.png" } : {}),
+    ...(isAndroid ? { badge: "/favicon-32x32.png", vibrate: [100, 50, 100] } : {}),
     timestamp: Date.now(),
   };
 

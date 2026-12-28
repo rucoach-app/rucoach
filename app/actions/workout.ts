@@ -38,15 +38,22 @@ interface SetData {
   isPR?: boolean;
 }
 
-interface WorkoutCompletionData {
+export interface WorkoutCompletionData {
   clientId: string;
   routineDayId?: string;
   sets: SetData[];
   durationMinutes: number;
   startedAt?: string;
+  /** Timestamp ISO real cuando finalizó el entrenamiento (útil al sincronizar sesiones offline). */
+  finishedAt?: string;
+  /** UUID generado en el cliente para garantizar idempotencia total en sincronización offline. */
+  clientSessionId?: string;
   rating?: number;
   notes?: string;
 }
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function startWorkoutSession(
   clientId: string,
@@ -118,6 +125,37 @@ export async function completeWorkoutSession(data: WorkoutCompletionData) {
     return { success: false, error: "No autorizado" };
   }
 
+  // Idempotencia para sincronización offline: si ya existe una sesión con este clientSessionId,
+  // devolver éxito sin duplicar sets, XP, racha ni logros.
+  const validClientSessionId =
+    data.clientSessionId && UUID_REGEX.test(data.clientSessionId.trim())
+      ? data.clientSessionId.trim().toLowerCase()
+      : null;
+
+  if (validClientSessionId) {
+    const { data: existingSession } = await supabase
+      .from("workout_sessions")
+      .select("id, total_volume_kg, exercises_completed")
+      .eq("client_id", data.clientId)
+      .eq("client_session_id", validClientSessionId)
+      .maybeSingle();
+
+    if (existingSession) {
+      return {
+        success: true,
+        sessionId: existingSession.id,
+        alreadySynced: true,
+        stats: {
+          xpEarned: 0,
+          prsCount: 0,
+          totalVolume: existingSession.total_volume_kg ?? 0,
+          streak: 0,
+          newAchievements: [],
+        },
+      };
+    }
+  }
+
   // Create workout session (saneado estrictamente contra NaN/Infinity/"Al fallo" + conversión canónica a kg)
   const sanitizedSets = (data.sets || []).map((set, idx) => {
     const inputUnit = normalizeWeightUnit(set.inputUnit);
@@ -164,18 +202,34 @@ export async function completeWorkoutSession(data: WorkoutCompletionData) {
   );
   const uniqueExercises = new Set(sanitizedSets.map((s) => s.exerciseId)).size;
 
-  const finishedAtIso = new Date().toISOString();
+  const nowMs = Date.now();
+  const parsedFinishedAtMs = data.finishedAt
+    ? new Date(data.finishedAt).getTime()
+    : Number.NaN;
+  const maxAllowedPastMs = nowMs - 30 * 24 * 60 * 60 * 1000;
+  const maxAllowedFutureMs = nowMs + 5 * 60 * 1000;
+  const effectiveFinishedMs =
+    Number.isFinite(parsedFinishedAtMs) &&
+    parsedFinishedAtMs >= maxAllowedPastMs &&
+    parsedFinishedAtMs <= maxAllowedFutureMs
+      ? parsedFinishedAtMs
+      : nowMs;
+  const finishedAtIso = new Date(effectiveFinishedMs).toISOString();
+
   const parsedStartedAtMs = data.startedAt ? new Date(data.startedAt).getTime() : Number.NaN;
   const startedAtIso =
-    Number.isFinite(parsedStartedAtMs) && parsedStartedAtMs <= Date.now()
+    Number.isFinite(parsedStartedAtMs) &&
+    parsedStartedAtMs <= effectiveFinishedMs &&
+    parsedStartedAtMs >= maxAllowedPastMs - 24 * 60 * 60 * 1000
       ? new Date(parsedStartedAtMs).toISOString()
-      : new Date(Date.now() - safeDurationMinutes * 60000).toISOString();
+      : new Date(effectiveFinishedMs - safeDurationMinutes * 60000).toISOString();
 
   const { data: session, error: sessionError } = await supabase
     .from("workout_sessions")
     .insert({
       client_id: data.clientId,
       routine_day_id: data.routineDayId,
+      ...(validClientSessionId ? { client_session_id: validClientSessionId } : {}),
       status: "completed",
       started_at: startedAtIso,
       finished_at: finishedAtIso,

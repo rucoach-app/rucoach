@@ -61,6 +61,15 @@ import { ExerciseMedia } from "@/components/client/exercise-media";
 import { Badge } from "@/components/ui/badge";
 import { completeWorkoutSession } from "@/app/actions/workout";
 import {
+  advanceOfflineSnapshotNextDay,
+  enqueuePendingWorkout,
+} from "@/lib/offline-db";
+import {
+  generateClientSessionId,
+  isOfflineOrNetworkError,
+  type PendingWorkoutRecord,
+} from "@/lib/offline-workout-types";
+import {
   isPRBeatingBaseline,
   mergePRBaselines,
   suggestWeightForTargetReps,
@@ -138,6 +147,10 @@ interface WorkoutActiveSessionProps {
   previousByExercise: Record<string, PreviousExerciseLoad>;
   personalRecords: PersonalRecord[];
   preferredWeightUnit?: WeightUnit;
+  /** Cuando se lanza desde `/offline` sin señal, guarda directo en la cola local IndexedDB. */
+  isOfflineMode?: boolean;
+  /** Callback opcional tras guardar offline (usado por `/offline` para volver a la vista de pendientes). */
+  onOfflineSaved?: (record: PendingWorkoutRecord) => void;
 }
 
 interface SetLog {
@@ -192,8 +205,11 @@ export function WorkoutActiveSession({
   previousByExercise,
   personalRecords,
   preferredWeightUnit = "kg",
+  isOfflineMode = false,
+  onOfflineSaved,
 }: WorkoutActiveSessionProps) {
   const router = useRouter();
+  const clientSessionIdRef = useRef<string>(generateClientSessionId());
   const exercises = useMemo(
     () => routineDay.routine_exercises || [],
     [routineDay.routine_exercises],
@@ -1264,17 +1280,87 @@ export function WorkoutActiveSession({
         return;
       }
 
-      const result = await completeWorkoutSession({
+      const clientSessionId = clientSessionIdRef.current;
+      const finishedAtIso = new Date().toISOString();
+      const workoutPayload = {
         clientId,
         routineDayId: routineDay.id,
         sets: allCompletedSets,
         durationMinutes: duration,
         startedAt: new Date(workoutStartTime).toISOString(),
+        finishedAt: finishedAtIso,
+        clientSessionId,
         rating: feelingScore,
         notes: workoutNote.trim() || undefined,
-      });
+      };
+
+      const saveOfflineFallback = async () => {
+        const record: PendingWorkoutRecord = {
+          clientSessionId,
+          payload: workoutPayload,
+          routineName,
+          dayName: routineDay.day_name || `Día ${routineDay.day_number}`,
+          totalVolumeKg: Math.round(totalVolume * 10) / 10,
+          setsCount: allCompletedSets.length,
+          durationMinutes: duration,
+          queuedAt: finishedAtIso,
+          retryCount: 0,
+        };
+
+        const saved = await enqueuePendingWorkout(record);
+        if (!saved) {
+          toast.error("No se pudo guardar localmente", {
+            description: "Verifica el almacenamiento de tu teléfono e inténtalo de nuevo.",
+          });
+          return;
+        }
+
+        await advanceOfflineSnapshotNextDay(routineDay.id);
+        setFinishModalOpen(false);
+        try {
+          localStorage.removeItem(draftKey);
+          localStorage.removeItem(startTimeKey);
+        } catch {
+          /* noop */
+        }
+
+        toast.success("Entreno guardado en tu teléfono", {
+          description:
+            "Se sincronizará automáticamente con tu coach, XP y racha en cuanto recuperes señal.",
+        });
+
+        if (onOfflineSaved) {
+          onOfflineSaved(record);
+        } else {
+          router.push("/client/dashboard");
+        }
+      };
+
+      const isCurrentlyOffline =
+        isOfflineMode ||
+        (typeof navigator !== "undefined" && navigator.onLine === false);
+
+      if (isCurrentlyOffline) {
+        await saveOfflineFallback();
+        return;
+      }
+
+      let result: Awaited<ReturnType<typeof completeWorkoutSession>>;
+      try {
+        result = await completeWorkoutSession(workoutPayload);
+      } catch (networkErr) {
+        if (isOfflineOrNetworkError(networkErr)) {
+          await saveOfflineFallback();
+          return;
+        }
+        throw networkErr;
+      }
 
       if (!result.success) {
+        if (isOfflineOrNetworkError(result.error)) {
+          await saveOfflineFallback();
+          return;
+        }
         toast.error("No se pudo guardar el entrenamiento", {
           description: result.error,
         });

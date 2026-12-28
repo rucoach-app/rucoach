@@ -16,8 +16,11 @@ declare global {
 declare const self: ServiceWorkerGlobalScope;
 
 const r2ExerciseMediaCache = {
-  matcher({ url }: { url: URL }) {
-    return url.hostname.endsWith(".r2.dev");
+  matcher({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) {
+    return (
+      url.hostname.endsWith(".r2.dev") ||
+      (!sameOrigin && /\.(?:gif|webp|png|jpe?g)$/i.test(url.pathname))
+    );
   },
   handler: new CacheFirst({
     cacheName: "r2-exercise-media",

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { RealtimeNotifications } from '@/components/realtime-notifications'
+import { OfflineSyncManager } from '@/components/client/offline-sync-manager'
 import { useScrollResetOnNavigate } from '@/hooks/use-scroll-reset-on-navigate'
 
 const ClientSidebar = dynamic(
@@ -27,6 +28,7 @@ export function ClientLayoutShell({ children }: { children: React.ReactNode }) {
           aria-hidden="true"
           className="ios-status-bar-cap relative z-50 h-(--inset-top) w-full shrink-0 bg-background"
         />
+        <OfflineSyncManager />
         <div
           id="main-content"
           tabIndex={-1}

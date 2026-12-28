@@ -4,6 +4,7 @@ import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import {
   Serwist,
   CacheFirst,
+  NetworkFirst,
   ExpirationPlugin,
   CacheableResponsePlugin,
 } from "serwist";
@@ -36,18 +37,36 @@ const r2ExerciseMediaCache = {
   }),
 };
 
+const navigationCache = {
+  matcher({ request, sameOrigin }: { request: Request; sameOrigin: boolean }) {
+    return sameOrigin && request.mode === "navigate";
+  },
+  handler: new NetworkFirst({
+    cacheName: "pages",
+    networkTimeoutSeconds: 4,
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 32,
+        maxAgeSeconds: 24 * 60 * 60,
+      }),
+    ],
+  }),
+};
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
-  navigationPreload: true,
-  runtimeCaching: [r2ExerciseMediaCache, ...defaultCache],
+  navigationPreload: false,
+  runtimeCaching: [r2ExerciseMediaCache, navigationCache, ...defaultCache],
   fallbacks: {
     entries: [
       {
         url: "/offline",
         matcher({ request }) {
-          return request.destination === "document";
+          return (
+            request.mode === "navigate" || request.destination === "document"
+          );
         },
       },
     ],

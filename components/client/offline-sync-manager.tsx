@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CloudUpload, Dumbbell, RefreshCw, WifiOff } from "lucide-react";
 import { toast } from "sonner";
@@ -267,10 +266,10 @@ export function OfflineSyncManager() {
             className="h-7 gap-1.5 rounded-lg bg-amber-500 px-2.5 text-[11px] font-bold text-black hover:bg-amber-400"
             asChild
           >
-            <Link href="/offline">
+            <a href="/offline">
               <Dumbbell className="size-3" />
               Entrenar offline
-            </Link>
+            </a>
           </Button>
         )}
 

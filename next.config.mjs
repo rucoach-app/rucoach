@@ -73,10 +73,16 @@ const disablePwa = process.env.DISABLE_PWA === "true";
 // Suppress Turbopack warning as we are in build process
 process.env.SERWIST_SUPPRESS_TURBOPACK_WARNING = "1";
 
+const swRevision =
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ||
+  "offline-v2";
+
 export default (isDev || disablePwa)
   ? nextConfig
   : withSerwistInit({
       swSrc: "app/sw.ts",
       swDest: "public/sw.js",
       exclude: [/img-login\.jpg$/],
+      additionalPrecacheEntries: [{ url: "/offline", revision: swRevision }],
     })(nextConfig);
